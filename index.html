@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FLT Deck Tools</title>
+<meta name="theme-color" content="#04070d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FLT Deck">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="nm" type="button" aria-label="Night mode"></button>
+<nav id="tabs" aria-label="Pages"></nav>
+
+<section id="pgR" hidden>
+<h2>RUNWAY CONDITION</h2>
+<div class="sub">OPT LANDING ENROUTE</div>
+<table class="rw"><thead><tr><th>Surface condition</th><th>Code</th><th>Cond. (OPT)</th><th>X-wind kt*</th></tr></thead><tbody>
+<tr><td><ul><li>Dry</li></ul></td><td><span class="cd c6">6</span></td><td>Dry</td><td class="xw">45<sup>**</sup></td></tr>
+<tr><td><ul><li>Frost</li><li>Wet (includes damp)<sup>***</sup></li></ul><b>3 mm (1/8 in) depth or less of:</b><ul><li>Water</li><li>Slush</li><li>Dry Snow</li><li>Wet Snow</li></ul></td><td><span class="cd c5">5<sup>****</sup></span></td><td>Good</td><td class="xw">40<sup>**</sup></td></tr>
+<tr><td><b>−15°C and colder OAT:</b><ul><li>Compacted Snow</li></ul></td><td><span class="cd c4">4<sup>****</sup></span></td><td>Good to Medium</td><td class="xw">35<sup>**</sup></td></tr>
+<tr><td><ul><li>Slippery when wet (wet runway)<sup>***</sup></li><li>Dry or Wet Snow (any depth) over Compacted Snow</li></ul><b>Greater than 3 mm (1/8 in) depth:</b><ul><li>Dry Snow (max 101.6 mm / 4 in)</li><li>Wet Snow (max 25.4 mm / 1 in)</li></ul><b>Warmer than −15°C OAT:</b><ul><li>Compacted Snow</li></ul></td><td><span class="cd c3">3<sup>****</sup></span></td><td>Medium</td><td class="xw">25</td></tr>
+<tr><td><b>Greater than 3 mm (1/8 in) depth:</b><ul><li>Water (max 12.7 mm / 1/2 in)</li><li>Slush (max 12.7 mm / 1/2 in)</li></ul></td><td><span class="cd c2">2<sup>****</sup></span></td><td>Medium to Poor</td><td class="xw">17</td></tr>
+<tr><td><ul><li>Ice<sup>*****</sup></li></ul></td><td><span class="cd c1">1<sup>****</sup></span></td><td>Poor</td><td class="xw">15</td></tr>
+<tr><td><ul><li>Wet Ice</li><li>Water on top of Compacted Snow</li><li>Dry Snow or Wet Snow over Ice<sup>*****</sup></li></ul></td><td><span class="cd c0">0<sup>****</sup></span></td><td>&ndash;</td><td class="xw">&ndash;</td></tr>
+</tbody></table>
+<details class="rwd"><summary>Notes &amp; footnotes</summary>
+<p class="rwn"><b>Note:</b> Reduce crosswind guidelines by 5 knots on wet or contaminated runways whenever asymmetric reverse thrust is used.</p>
+<p class="rwn"><b>Note:</b> If there is a discrepancy between the Runway Condition Code and Runway Condition (OPT Selection), use the more conservative result.</p>
+<p class="rwn"><b>Note:</b> Do not confuse the Runway Condition (OPT Selection) with the pilot&rsquo;s reported braking action.</p>
+<p class="rwn" data-n="1"><b>*</b> The actual wind velocity at a 10 meter (32.8 foot) height reported from the tower and corrected to a headwind or tailwind component parallel to the flight path for runways 45 m or greater in width.</p>
+<p class="rwn" data-n="2"><b>**</b> Sideslip only (zero crab) landings are not recommended with crosswind components in excess of 28 knots. This recommendation ensures adequate ground clearance and is based on maintaining adequate control margin.</p>
+<p class="rwn" data-n="3"><b>***</b> The Runway Condition (OPT Selection) of a wet runway is &ldquo;Good&rdquo;, unless the runway is described as &ldquo;Slippery when wet&rdquo; by the company or any other official source. In this case &ldquo;Medium&rdquo; shall be selected.</p>
+<p class="rwn" data-n="4"><b>****</b> Landing on untreated ice or snow should only be attempted when no melting is present.</p>
+<p class="rwn" data-n="5"><b>*****</b> For landing on ice covered runways treated with sand/chemicals, with or without an additional layer of dry snow, refer to the respective airport CCI page.</p>
+</details>
+</section>
+
+<section id="pgP" hidden>
+<h2>In-Flight Failed or Downgraded Aircraft Equipment</h2>
+<div class="sub">Performance Based Navigation (PBN)</div>
+<div class="pbw"><table class="rw"><thead><tr><th>Navigation Application</th><th>Navigation Specification</th><th>Accuracy (NM)</th><th>Area of Application</th><th>eRM Designation</th><th>Required Equipment</th></tr></thead><tbody>
+<tr><td rowspan="4" class="grp">RNAV</td><td>RNAV 10</td><td>10</td><td>Oceanic/Remote, Continental</td><td></td><td>2 FMC <sup>*</sup>/<sup>**</sup>/<sup>*****</sup></td></tr>
+<tr><td>RNAV 5</td><td>5</td><td>Continental, Arrival</td><td>&ldquo;B-RNAV required&rdquo;</td><td>1 FMC <sup>**</sup>/<sup>*****</sup></td></tr>
+<tr><td>RNAV 2</td><td>2</td><td>Continental, Arrival</td><td>&ldquo;RNAV 2 required&rdquo;</td><td>1 FMC <sup>**</sup>/<sup>***</sup>/<sup>*****</sup></td></tr>
+<tr><td>RNAV 1</td><td>1</td><td>Continental, Arrival, Initial/Intermediate Approach</td><td>&ldquo;RNAV 1 required&rdquo; or &ldquo;P-RNAV required&rdquo;</td><td>1 FMC <sup>**</sup>/<sup>***</sup>/<sup>****</sup>/<sup>*****</sup></td></tr>
+<tr><td rowspan="5" class="grp">RNP</td><td>RNP 4</td><td>4</td><td>Oceanic/Remote</td><td></td><td>2 FMC, 1 GPS</td></tr>
+<tr><td>RNP 2</td><td>2</td><td>Oceanic/Remote, Continental</td><td></td><td>1 FMC, 1 GPS <sup>******</sup></td></tr>
+<tr><td>RNP 1</td><td>1</td><td>Arrival, Initial/Intermediate Approach</td><td>&ldquo;RNP 1 required&rdquo;</td><td>1 FMC, 1 GPS <sup>******</sup></td></tr>
+<tr><td>RNP APCH</td><td>1 (0.3 in FAS)</td><td>Initial/Intermediate/Final Approach</td><td>&ldquo;RNP Approach&rdquo;</td><td>2 FMC, 1 GPS <sup>******</sup></td></tr>
+<tr><td>RNP AR APCH</td><td>1 &ndash; 0.1</td><td>Initial/Intermediate/Final Approach</td><td>&ldquo;Authorization Required&rdquo;</td><td>2 FMC, 2 GPS</td></tr>
+</tbody></table></div>
+<details class="rwd"><summary>Footnotes</summary>
+<p class="rwn" data-n="1"><b>*</b> For aircraft without operating GPS, the flight time outside radio navigation aid coverage is limited to: 6.2 hours since ADIRU ground alignment; 5.9 hours since last FMC DME/DME or GPS update.</p>
+<p class="rwn" data-n="2"><b>**</b> ADS-B requires at least 1 GPS (amend ICAO flight plan, if needed)</p>
+<p class="rwn" data-n="3"><b>***</b> GPS not required, if radio aid coverage can be assured</p>
+<p class="rwn" data-n="4"><b>****</b> Without GPS, FMC provides 7 minutes of RNAV 1 capability</p>
+<p class="rwn" data-n="5"><b>*****</b> Periodically crosscheck FMC position with FMC POS REF page 2/3 INERTIAL and RADIO positions</p>
+<p class="rwn" data-n="6"><b>******</b> Allowed with 1 GPS, provided radio coverage can be assured.</p>
+</details>
+</section>
+
+<section id="pgD" hidden>
+<h2>Aircraft Dimensions</h2>
+<div class="dsw" id="dSw" role="button"><span id="dSwT"></span><span style="font-size:18px">&#8646;</span></div>
+<img id="dImg" alt="Aircraft dimensions">
+<table><tbody id="dBody"></tbody></table>
+</section>
+
+<section id="pgN" hidden>
+<h2>Non-Normal Announcements</h2>
+<details class="nnd" open><summary>Depressurization</summary>
+<p class="nq">&ldquo;This is the Captain, descent, descent&rdquo;</p><hr>
+<p class="nq">&ldquo;This is the Captain. We have had to perform a rapid descent&rdquo; followed by:</p>
+<p class="nh nt" id="nnOx" role="button">If oxygen is still required:</p>
+<p class="nq" id="nnOxQ">&ldquo;You must remain seated and continue to wear your oxygen masks. Cabin Crew may move in the cabin using portable oxygen.&rdquo;</p>
+</details>
+<details class="nnd" open><summary>Sabotage / Bomb Threat</summary>
+<p class="nh nt" id="nnBomb" role="button">Red Warning &ndash; Aircraft at the Gate</p>
+<p class="nq" id="nnBombQ">&ldquo;This is the Captain, Ladies and Gentlemen, we have been advised of a security threat to one of our aircraft. This will mean that this aircraft must be searched. You will have to disembark and take all personal belongings with you. Please follow the instructions of the cabin crew.&rdquo;</p><hr>
+<p class="nh">BD / EOD</p>
+<p class="nq">If the flight time permits, the Captain has the option to make the following PA:</p>
+<p class="nq">&ldquo;Ladies and gentlemen, if there is anyone on-board with B.D. or E.O.D. experience, please make themselves known to the Cabin Crew&rdquo;</p>
+<p class="nq">B.D. = Bomb Disposal<br>E.O.D. = Explosive Ordnance Disposal</p>
+</details>
+<details class="nnd"><summary>Emergency Landing or Ditching</summary>
+<p class="nq">&ldquo;This is the Captain, Purser to the Flight Deck&rdquo;</p><hr>
+<p class="nh">Approximately two minutes prior to touchdown or 2,000 feet AGL:</p>
+<p class="nq">&ldquo;This is the Captain, Attention Crew at Stations&rdquo;</p>
+<p class="nh">Approximately 30 seconds prior to impact or 500 feet AGL:</p>
+<p class="nq">&ldquo;This is the Captain, Brace Brace&rdquo;</p>
+</details>
+</section>
+
+<section id="pgU" hidden>
+<h2>RVR Conversion</h2>
+<div class="sub">RVR FT &ndash; SM &ndash; M</div>
+<table id="uTbl"><thead><tr><th>RVR FT</th><th>SM</th><th>M</th><th class="dv">RVR FT</th><th>SM</th><th>M</th></tr></thead><tbody>
+<tr><td>300</td><td>&ndash;</td><td>75</td><td class="dv">2600</td><td>1/2</td><td>800</td></tr>
+<tr><td>400</td><td>&ndash;</td><td>125</td><td class="dv">3200</td><td>5/8</td><td>1000</td></tr>
+<tr><td>500</td><td>&ndash;</td><td>150</td><td class="dv">4000</td><td>3/4</td><td>1200</td></tr>
+<tr><td>600</td><td>&ndash;</td><td>175</td><td class="dv">4500</td><td>7/8</td><td>1400</td></tr>
+<tr><td>700</td><td>&ndash;</td><td>200</td><td class="dv">5000</td><td>1</td><td>1600</td></tr>
+<tr><td>1200</td><td>&ndash;</td><td>350</td><td class="dv">6000</td><td>1 1/8</td><td>1800</td></tr>
+<tr><td>1600</td><td>1/4</td><td>500</td><td class="dv">&ndash;</td><td>1 1/4</td><td>2000</td></tr>
+<tr><td>1800</td><td>3/8</td><td>550</td><td class="dv">&ndash;</td><td>1 1/2</td><td>2400</td></tr>
+<tr><td>2000</td><td>3/8</td><td>600</td><td class="dv">&ndash;</td><td>1 3/4</td><td>2800</td></tr>
+<tr><td>2400</td><td>1/2</td><td>750</td><td class="dv">&ndash;</td><td>2</td><td>3200</td></tr>
+</tbody></table>
+<h2 class="h2b">USA PA</h2>
+<p class="uh">Cabin movement</p>
+<p class="pa">&ldquo;Ladies and gentlemen &ndash; US Regulations require we inform you that during this flight today, you should not congregate in groups in any area of the aircraft cabin especially around the lavatories and galley areas.</p>
+<p class="pa">We would also ask that you strictly observe the seat belt sign when it is illuminated and do not move about the cabin when the seat belt sign is on. Thank you.&rdquo;</p>
+<hr>
+<p class="uh">Tarmac delay</p>
+<p class="pa">&ldquo;Ladies and gentlemen, in accordance with U.S. Department of Transportation regulations, we are required to offer passengers the opportunity to deplane after a tarmac delay of no more than 4 hours. Therefore, if any passenger wishes to postpone their travel today and deplane the aircraft, would you please immediately make yourself known to a member of our cabin crew. We will return to the gate where you and your baggage will be offloaded. If all passengers wish to continue to Dubai, we will do our very best to get underway as soon as possible.&rdquo;</p>
+</section>
+
+<section id="pgM" hidden>
+<h2>EICAS Malfunction Flow</h2>
+<div class="mbar"><button id="melReset" type="button">Reset</button></div>
+<div id="mfHost"></div>
+</section>
+
+<main class="stage"><img alt="Emirates Boeing 777" src="plane.png">
+<div class="r zc"><label for="zfw">ZFW</label><input id="zfw" inputmode="decimal" autocomplete="off" placeholder="000.0"><span class="u">t</span></div>
+<div class="under"><div class="col" id="col">
+
+  <div class="r tap" id="mlb" role="button" aria-label="Maximum landing weight, tap to change"><span class="lb">MLW</span><div class="v amb" id="mlv">251.2</div><input id="cm" class="amb hide" inputmode="decimal" autocomplete="off" placeholder="000.0"><span class="u">t</span><span class="ty" id="mlt"></span></div>
+
+  <div class="r out"><label>ML Fuel</label><div class="v" id="mlf">—</div><span class="u">t</span></div>
+
+  <div class="r"><span class="lb tap" id="mode" role="button" aria-label="Trip or landing fuel, tap to change"><span id="modeT" class="amb">TRIP</span> ⇄</span><input id="tf" inputmode="decimal" autocomplete="off" placeholder="000.0"><span class="u">t</span></div>
+
+  <div class="r out grn"><label id="lwl">Ldn WT</label><div class="v" id="lw">—</div><span class="u">t</span></div>
+
+  <div class="r out big" id="ftrRow"><label style="color:#4CAF6D">Fuel to remain</label><div class="v" id="ftr">—</div><span class="u">t</span></div>
+</div>
+<div class="rc"><div class="fq"><div class="r jt hide" id="jtRow"></div><div class="eicas">
+  <div class="frame"><div class="cap"><span>FUEL QTY</span></div></div>
+  <div class="q" id="qL" style="left:60px">0.0</div>
+  <div class="q" id="qC" style="left:280px">0.0</div>
+  <div class="q" id="qR" style="left:500px">0.0</div>
+  <div class="tl">TOTAL FUEL</div><input class="tv" id="qT" inputmode="decimal" autocomplete="off" placeholder="0.0" aria-label="Total fuel, tonnes"><div class="kg">KGS X<br>1000</div>
+</div></div>
+<div class="man"><div class="mh">MANEUVER SPEEDS</div><div class="mr"><span class="ml">FLAPS 30 REF</span><input id="r30" inputmode="numeric" autocomplete="off" placeholder="000" aria-label="Flaps 30 reference speed, knots"><span class="mu">kt</span></div><div class="mg"><span class="ml gr">FLAPS UP</span><b class="gr gv" data-o="80">—</b><span class="un">kt</span><span class="ml gr">FLAPS 1</span><b class="gr" data-o="60">—</b><span class="un">kt</span><span class="ml gr">FLAPS 5</span><b class="gr" data-o="40">—</b><span class="un">kt</span><span class="ml gr">FLAPS 15</span><b class="gr" data-o="20">—</b><span class="un">kt</span><span class="ml gr">FLAPS 20</span><b class="gr" data-o="20">—</b><span class="un">kt</span><span class="ml gr">FLAPS 30</span><b class="gr" data-o="0">—</b><span class="un">kt</span><i class="sep"></i><span class="ml">HOLDING</span><b data-o="120">—</b><span class="un">kt</span><span class="ml">BEST RATE</span><b data-o="140">—</b><span class="un">kt</span><i class="sep"></i><span class="ml nn">FLAPS 30+40</span><b class="nn" data-o="40">—</b><span class="un">kt</span><span class="ml nn">FLAPS 30+30</span><b class="nn" data-o="30">—</b><span class="un">kt</span><span class="ml nn">FLAPS 30+20</span><b class="nn" data-o="20">—</b><span class="un">kt</span></div></div></div>
+</div></main>
+
+<script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
