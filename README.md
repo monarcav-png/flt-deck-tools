@@ -7,3 +7,5 @@ Open `https://monarcav-png.github.io/flt-deck-tools/` on the iPad, then Share �
 ## Apps
 - `/` — FLT Deck Tools (fuel jettison, runway, PBN, dimensions, USA, non-normal, malfunction flow, fuel leak)
 - `/vnav-rnp/` — VNAV PAPI + RNP-AR pre-approach check
+
+- **SIM Notes** (`sim-notes/`): handwriting notebook for the sim, with CM1/CM2 tabs and an observable-behaviors panel. Open https://monarcav-png.github.io/flt-deck-tools/sim-notes/ on the iPad and use Add to Home Screen.

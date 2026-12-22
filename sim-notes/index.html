@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>SIM Notes</title>
+<meta name="theme-color" content="#2a2622">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SIM Notes">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="simnotes-180.png?v=1">
+<link rel="icon" type="image/png" href="simnotes-192.png?v=1">
+<style>
+:root{--desk:#2a2622;--ink:#17202e;--bar:#1f1b18;--bt:#e9e2d6;--bm:#a69c8c}
+html.night{--desk:#0b0d11;--bar:#08090c;--bt:#aab3c2;--bm:#6c7686}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--desk);font-family:-apple-system,system-ui,'Segoe UI',sans-serif;color:var(--bt);overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bar);flex-wrap:wrap;border-bottom:1px solid #00000066}
+.g{display:flex;align-items:center;gap:6px;padding:0 6px;border-right:1px solid #ffffff18}
+.g:last-child{border:0}
+button{font:600 13px -apple-system,system-ui,sans-serif;color:var(--bt);background:#ffffff12;border:1px solid #ffffff1c;border-radius:10px;min-height:40px;min-width:40px;padding:0 12px;cursor:pointer}
+button.on{background:#ffffff30;border-color:#ffffff66}
+button.dot{width:40px;padding:0;position:relative}
+button.dot i{position:absolute;inset:9px;border-radius:50%;border:2px solid #ffffff55}
+button.dot.on i{border-color:#fff;box-shadow:0 0 0 2px #ffffff55}
+button.sz i{display:block;margin:auto;background:var(--bt);border-radius:50%}
+.lbl{font-size:12px;color:var(--bm);min-width:46px;text-align:center}
+.red{color:#ff8a7a}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;padding:8px 10px 10px;position:relative}
+.nb{position:relative;display:flex;align-items:center;justify-content:center;height:100%;width:100%}
+.book{position:relative;height:100%;aspect-ratio:720/1000;max-width:100%;max-height:100%}
+.sheet{position:absolute;inset:0;background:var(--paper,#fbf7ea);border-radius:4px 10px 10px 4px;box-shadow:0 8px 28px #000a,0 0 0 1px #0003}
+.rings{position:absolute;left:0;top:0;bottom:0;width:62px;pointer-events:none;z-index:3;background:radial-gradient(circle at 30px 50%,#e8e8ec 0 7px,#444 8px,transparent 9px) 0 0/62px 5.2%,none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:4px 10px 10px 4px}
+.tabs{position:absolute;right:-2px;top:70px;display:flex;flex-direction:column;gap:6px;z-index:4;transform:translateX(100%)}
+.tabs button{writing-mode:vertical-rl;text-orientation:mixed;font:800 12px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;border:0;border-radius:0 5px 5px 0;min-height:72px;min-width:0;width:15.75px;padding:0;color:#fff;box-shadow:2px 3px 8px #0008;opacity:.72}
+.tabs button.on{opacity:1;width:18.9px;margin-left:-3px}
+.tabs button.t1,.tabs button.t1.on{background:#1c4fd6}.tabs button.t2,.tabs button.t2.on{background:#d02b2b}
+@media(max-width:700px){.tabs{transform:none;right:6px}.book{width:100%;aspect-ratio:auto}}
+.pg{position:absolute;bottom:8px;right:14px;font:600 11px ui-monospace,Menlo,monospace;color:#8a8576;z-index:2;pointer-events:none}
+.cf{display:none;align-items:center;gap:8px;color:#ff8a7a}
+.cf.show{display:flex}
+.obp[hidden]{display:none}
+.obp{position:absolute;inset:4px 6px 6px;z-index:20;background:#16191ffa;border:1px solid #ffffff22;border-radius:14px;display:flex;flex-direction:column;box-shadow:0 10px 30px #000a}
+.obh{display:flex;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid #ffffff18}.obh b{flex:1;font-size:14px}.obh button{min-height:34px;padding:0 12px}.obh span{font-size:12px;color:var(--bm)}.obh .p{color:#7fb0ff}.obh .z{color:#cdd6e6}.lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;font-size:11px;color:var(--bm)}.lg span{display:inline-flex;align-items:center;gap:6px}.lg i{font-style:normal;width:11px;height:11px;border-radius:3px;display:inline-grid;place-items:center;font:700 8px ui-monospace,Menlo,monospace;border:1.5px solid}.lg .p{color:#7fb0ff;border-color:#5b8cff;background:#1c4fd633}.lg .z{color:#cdd6e6;border-color:#5C6B8A;background:#1E293F}.lg .m{color:#ff8a7a;border-color:#e0605f;background:#d02b2b33}.obh .m{color:#ff8a7a}
+.obb{flex:1;min-height:0;display:grid;grid-template-columns:minmax(180px,31%) 1fr}
+.obleft{padding:10px 12px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid #ffffff18;min-height:0}
+#obpyr{width:100%;height:auto;max-height:100%;overflow:visible}
+.obcap{text-align:center;font-weight:700;margin-top:4px;min-height:1.2em;font-size:13px}
+.obl{overflow:auto;padding:6px 10px;-webkit-overflow-scrolling:touch}
+.pz{cursor:pointer;outline:none}.pz .shape{stroke:transparent;stroke-width:0;stroke-linejoin:round}.pz.picked .shape{stroke:#fff;stroke-width:10}.pz text{font-weight:800;font-size:88px;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-family:system-ui,-apple-system,sans-serif}
+.ob{display:flex;gap:8px;align-items:center;margin-bottom:4px;padding:4px 6px 4px 9px;min-height:26px;border-radius:7px;background:#ffffff0a;border:1px solid #ffffff18;font-size:12.5px;line-height:1.25}
+.ob.sp{background:#1c4fd622;border-color:#5b8cff}.ob.sz{background:#1E293F;border-color:#5C6B8A}.ob.sm{background:#d02b2b22;border-color:#e0605f}.ob.sp code{color:#7fb0ff}.ob.sz code{color:#cdd6e6}.ob.sm code{color:#ff8a7a}
+.ob code{font:700 10.5px ui-monospace,Menlo,monospace;min-width:44px;color:#9aa3b5}.ob .t{flex:1}
+.mk{display:flex;gap:2px;flex:none}.mk button{width:28px;min-width:0;min-height:20px;height:20px;padding:0;font:600 11px ui-monospace,Menlo,monospace;line-height:1;border-radius:6px;background:transparent}
+.mk button{border:1px solid #ffffff2e;color:#9aa3b5}.mk .p{}.mk .p.on{background:#1c4fd6;border-color:#1c4fd6;color:#fff}
+.mk .z{}.mk .z.on{background:#5C6B8A;border-color:#8795b3;color:#fff}.mk .m{}.mk .m.on{background:#d02b2b;border-color:#d02b2b;color:#fff}
+@media(max-width:700px){.obb{grid-template-columns:1fr;grid-template-rows:150px 1fr}.obleft{border-right:0;border-bottom:1px solid #ffffff18}}
+</style></head>
+<body>
+<div class="bar">
+ <div class="g" id="pens"></div>
+ <div class="g"><button class="sz" data-w="1.6"><i style="width:5px;height:5px"></i></button><button class="sz" data-w="2.8"><i style="width:9px;height:9px"></i></button><button class="sz" data-w="5"><i style="width:14px;height:14px"></i></button></div>
+ <div class="g"><button id="er">Eraser</button><button id="un">Undo</button></div>
+ <div class="g"><button id="pv">‹</button><span class="lbl" id="lb">1/1</span><button id="nx">›</button><button id="ad">+ Page</button></div>
+ <div class="g"><button id="ob">OBs</button></div>
+ <div class="g"><button id="fg">Finger: off</button><button id="nt">Night</button><button id="dl" class="red">Delete page</button>
+  <span class="cf" id="cf">Delete this page? <button id="y" class="red">Delete</button><button id="n">Cancel</button></span></div>
+</div>
+<div class="stage"><div class="nb"><div class="book" id="bk">
+ <div class="sheet"><canvas id="cv"></canvas><div class="pg" id="pn"></div></div>
+ <div class="tabs"><button class="t1 on" data-t="1">CM1</button><button class="t2" data-t="2">CM2</button></div>
+</div></div>
+<div class="obp" id="obp" hidden><div class="obh"><b>Observable Behaviors</b><span id="obc"></span><button id="obx">Done</button></div><div class="obb"><div class="obleft"><svg id="obpyr" viewBox="20 40 1070 970" role="group" aria-label="Competency pyramid"></svg><div class="obcap" id="obcap"></div></div><div class="obl" id="obl"></div></div></div>
+</div>
+<script>
+(function(){
+var K='cmnotes_pen_v1',W=720,H=1000,LH=34,TOP=118;
+var S={tab:1,pg:{1:0,2:0},p:{1:[{s:[]}],2:[{s:[]}]},night:false,pen:'k',w:2.8,er:false,finger:false};
+function ld(){try{var r=localStorage.getItem(K);if(r){var o=JSON.parse(r);if(o&&o.p)S=Object.assign(S,o)}}catch(e){}}
+var st;function sv(){clearTimeout(st);st=setTimeout(function(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}},250)}
+ld();
+var COL={day:{k:'#171d2c',b:'#1c4fd6',r:'#d02b2b',g:'#17803f'},night:{k:'#eef1f6',b:'#7fb0ff',r:'#ff7b7b',g:'#6fe29a'}};
+var cv=document.getElementById('cv'),cx=cv.getContext('2d'),$=function(i){return document.getElementById(i)};
+var scale=1,dpr=1,undo=[];
+function pages(){return S.p[S.tab]}function page(){return pages()[S.pg[S.tab]]||(S.pg[S.tab]=0,pages()[0])}
+function size(){var r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);scale=cv.width/W;draw()}
+function paper(){var n=S.night;cx.fillStyle=n?'#1c222d':'#fbf7ea';cx.fillRect(0,0,W,H);
+ cx.lineWidth=1.2;cx.strokeStyle=n?'#33425a':'#bcd3ec';for(var y=TOP;y<H-30;y+=LH){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+ cx.strokeStyle=n?'#6b3a3a':'#e7a3a3';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(86,0);cx.lineTo(86,H);cx.stroke();
+ cx.fillStyle=n?'#7e8aa0':'#8a8576';cx.font='600 16px ui-monospace,Menlo,monospace';cx.fillText('CM'+S.tab,100,52);
+ cx.textAlign='right';cx.fillText('Date ________   UTC ______',W-30,52);cx.textAlign='left'}
+function seg(s,i){var a=s.p[i-1],b=s.p[i],pr=(a[2]+b[2])/2;cx.lineWidth=s.w*(0.55+pr*0.9);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
+function stroke(s){cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=COL[S.night?'night':'day'][s.c]||'#000';
+ if(s.p.length==1){cx.fillStyle=cx.strokeStyle;cx.beginPath();cx.arc(s.p[0][0],s.p[0][1],s.w*.6,0,6.3);cx.fill();return}
+ for(var i=1;i<s.p.length;i++)seg(s,i)}
+function draw(){cx.setTransform(scale,0,0,scale,0,0);paper();drawOB();page().s.forEach(stroke);
+ $('lb').textContent=(S.pg[S.tab]+1)+'/'+pages().length;if($('ob'))$('pn').textContent='CM'+S.tab+' · p'+(S.pg[S.tab]+1)}
+function ui(){document.documentElement.classList.toggle('night',S.night);document.documentElement.style.setProperty('--paper',S.night?'#1c222d':'#fbf7ea');
+ var c=COL[S.night?'night':'day'];$('pens').innerHTML=['k','b','r'].map(function(k){return '<button class="dot'+(!S.er&&S.pen===k?' on':'')+'" data-c="'+k+'"><i style="background:'+c[k]+'"></i></button>'}).join('');
+ document.querySelectorAll('.sz').forEach(function(b){b.classList.toggle('on',+b.dataset.w===S.w)});
+ $('er').classList.toggle('on',S.er);$('fg').textContent='Finger: '+(S.finger?'on':'off');$('fg').classList.toggle('on',S.finger);$('nt').classList.toggle('on',S.night);$('nt').textContent=S.night?'Day':'Night';
+ document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',+b.dataset.t===S.tab)});draw()}
+$('pens').onclick=function(e){var b=e.target.closest('.dot');if(!b)return;S.pen=b.dataset.c;S.er=false;sv();ui()};
+document.querySelectorAll('.sz').forEach(function(b){b.onclick=function(){S.w=+b.dataset.w;sv();ui()}});
+$('er').onclick=function(){S.er=!S.er;sv();ui()};
+$('fg').onclick=function(){S.finger=!S.finger;sv();ui()};
+$('nt').onclick=function(){S.night=!S.night;sv();ui()};
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){S.tab=+b.dataset.t;undo=[];sv();ui()}});
+$('pv').onclick=function(){if(S.pg[S.tab]>0){S.pg[S.tab]--;undo=[];sv();draw()}};
+$('nx').onclick=function(){if(S.pg[S.tab]<pages().length-1){S.pg[S.tab]++;undo=[];sv();draw()}};
+$('ad').onclick=function(){pages().push({s:[]});S.pg[S.tab]=pages().length-1;undo=[];sv();draw()};
+$('dl').onclick=function(){$('cf').classList.add('show');$('dl').hidden=true};
+$('n').onclick=function(){$('cf').classList.remove('show');$('dl').hidden=false};
+$('y').onclick=function(){var p=pages();p.splice(S.pg[S.tab],1);if(!p.length)p.push({s:[]});S.pg[S.tab]=Math.min(S.pg[S.tab],p.length-1);undo=[];$('n').onclick();sv();draw()};
+$('un').onclick=function(){var a=undo.pop();if(!a)return;var s=page().s;if(a.t==='add'){var i=s.indexOf(a.s);if(i>-1)s.splice(i,1)}else{a.l.forEach(function(x){s.splice(Math.min(x.i,s.length),0,x.s)})}sv();draw()};
+
+var OBD=[
+  { id:"knowledge", name:"Knowledge (OB 0)", behaviors:[
+    { code:"OB 0.1", text:"Demonstrates knowledge of aircraft systems and limitations" },
+    { code:"OB 0.2", text:"Demonstrates knowledge of operating instructions and aeronautical fundamentals" },
+    { code:"OB 0.3", text:"Demonstrates knowledge of the operational environment, including routings, weather, airports and operational infrastructure" },
+    { code:"OB 0.4", text:"Demonstrates knowledge of regulations and guidance" },
+    { code:"OB 0.5", text:"Knows how to find or obtain relevant information" },
+    { code:"OB 0.6", text:"Shows interest in expanding knowledge" },
+    { code:"OB 0.7", text:"Applies knowledge effectively and efficiently" }
+  ]},
+  { id:"proc", name:"Application of Procedures (OB 1)", behaviors:[
+    { code:"OB 1.1", text:"Identifies where to find procedures guidance and techniques" },
+    { code:"OB 1.2", text:"Applies procedures, guidance and techniques correctly and timely" },
+    { code:"OB 1.3", text:"Follows procedures, guidance and techniques unless deviations are required to protect safety" },
+    { code:"OB 1.4", text:"Verifies that procedures are completed and have achieved intended outcome" },
+    { code:"OB 1.5", text:"Considers aircraft status and other information before application" },
+    { code:"OB 1.6", text:"Complies with regulations in application of procedures" },
+    { code:"OB 1.7", text:"Carries out operations as per applicable procedures" }
+  ]},
+  { id:"comm", name:"Communication (OB 2)", behaviors:[
+    { code:"OB 2.1", text:"Identifies when someone is ready to receive information" },
+    { code:"OB 2.2", text:"Selects what, when, how and with whom to communicate" },
+    { code:"OB 2.3", text:"Conveys information clearly, accurately and concisely" },
+    { code:"OB 2.4", text:"Verifies receiver's understanding of the information" },
+    { code:"OB 2.5", text:"Listens actively and demonstrates understanding" },
+    { code:"OB 2.6", text:"Asks relevant questions and clarifies received input" },
+    { code:"OB 2.7", text:"Uses appropriate escalation in communication to resolve deviations" },
+    { code:"OB 2.8", text:"Adapts verbal and non-verbal communication to organizational and social culture" },
+    { code:"OB 2.9", text:"Applies standard radiotelephone phraseology and procedures" },
+    { code:"OB 2.10", text:"Accurately reads, interprets and responds to datalink messages" }
+  ]},
+  { id:"auto", name:"Flight Path Management — Automation (OB 3)", behaviors:[
+    { code:"OB 3.1", text:"Uses flight management, guidance systems and other automation appropriately" },
+    { code:"OB 3.2", text:"Identifies deviations from the intended flight path and takes action" },
+    { code:"OB 3.3", text:"Controls the flight path to achieve optimum operational performance" },
+    { code:"OB 3.4", text:"Maintains the intended flight path using automation while managing other tasks and distractions" },
+    { code:"OB 3.5", text:"Uses appropriate level and mode of automation, timely and considering phase of flight and workload" },
+    { code:"OB 3.6", text:"Monitors automation, including engagement and mode transitions" }
+  ]},
+  { id:"manual", name:"Flight Path Management — Manual Control (OB 4)", behaviors:[
+    { code:"OB 4.1", text:"Controls the aircraft manually with accuracy and smoothness" },
+    { code:"OB 4.2", text:"Identifies deviations from the intended flight path and takes action" },
+    { code:"OB 4.3", text:"Manually controls the aircraft using the relationship between aircraft attitude, thrust and performance, and navigation signals or visual information" },
+    { code:"OB 4.4", text:"Controls the flight path to achieve optimum operational performance" },
+    { code:"OB 4.5", text:"Maintains the intended flight path during manual flight while managing other tasks and distractions" },
+    { code:"OB 4.6", text:"Uses flight management and guidance systems appropriately" },
+    { code:"OB 4.7", text:"Monitors flight guidance systems including engagement and mode transitions" }
+  ]},
+  { id:"leadership", name:"Leadership & Teamwork (OB 5)", behaviors:[
+    { code:"OB 5.1", text:"Encourages communication and teamwork" },
+    { code:"OB 5.2", text:"Provides directions and takes initiatives" },
+    { code:"OB 5.3", text:"Engages others in planning and preparation" },
+    { code:"OB 5.4", text:"Considers inputs from others" },
+    { code:"OB 5.5", text:"Gives and receives feedback" },
+    { code:"OB 5.6", text:"Resolves conflicts and disagreements in a timely manner" },
+    { code:"OB 5.7", text:"Provides decisive leadership when required" },
+    { code:"OB 5.8", text:"Takes responsibility for decisions and actions" },
+    { code:"OB 5.9", text:"Carries out instructions when directed" },
+    { code:"OB 5.10", text:"Intervenes to resolve deviations" },
+    { code:"OB 5.11", text:"Manages challenges of language and culture" }
+  ]},
+  { id:"problem", name:"Problem Solving & Decision Making (OB 6)", behaviors:[
+    { code:"OB 6.1", text:"Identifies, assesses and manages threats and errors in a timely manner" },
+    { code:"OB 6.2", text:"Seeks and verifies information from relevant sources" },
+    { code:"OB 6.3", text:"Identifies and analyses deviations" },
+    { code:"OB 6.4", text:"Perseveres in working through problems while prioritizing safety" },
+    { code:"OB 6.5", text:"Generates and considers options" },
+    { code:"OB 6.6", text:"Applies decision making as per time available" },
+    { code:"OB 6.7", text:"Monitors effects, reviews and adapts decisions" },
+    { code:"OB 6.8", text:"Develops solutions when no relevant procedure or guidance is available" },
+    { code:"OB 6.9", text:"Demonstrates resilience when encountering unexpected events" }
+  ]},
+  { id:"sa", name:"Situational Awareness (OB 7)", behaviors:[
+    { code:"OB 7.1", text:"Monitors and assesses the state of the aircraft and its systems" },
+    { code:"OB 7.2", text:"Monitors and assesses aircraft energy state and its intended flight path" },
+    { code:"OB 7.3", text:"Monitors and assesses all other aspects that may affect the operation" },
+    { code:"OB 7.4", text:"Verifies accuracy of information and uses mental math to verify calculations" },
+    { code:"OB 7.5", text:"Monitors and assesses those involved in or affected by the operation" },
+    { code:"OB 7.6", text:"Projects effects of information and develops contingency plans" },
+    { code:"OB 7.7", text:"Recovers following indications of reduced situation awareness" },
+    { code:"OB 7.8", text:"Anticipates change, shares awareness and stays ahead of the situation" }
+  ]},
+  { id:"workload", name:"Workload Management (OB 8)", behaviors:[
+    { code:"OB 8.1", text:"Stays calm and rational in all situations" },
+    { code:"OB 8.2", text:"Prioritizes, plans and remains focused during tasks" },
+    { code:"OB 8.3", text:"Manages time when carrying out tasks" },
+    { code:"OB 8.4", text:"Identifies workload in others, offers and gives support" },
+    { code:"OB 8.5", text:"Assesses overall workload and delegates tasks" },
+    { code:"OB 8.6", text:"Shows awareness of own workload, seeks and accepts support" },
+    { code:"OB 8.7", text:"Monitors, reviews and cross-checks during tasks" },
+    { code:"OB 8.8", text:"Verifies that tasks are completed and have achieved intended outcome" },
+    { code:"OB 8.9", text:"Manages and recovers from distractions, interruptions and errors during tasks" }
+  ]}
+];
+var OBT={},OBI={},NS='http://www.w3.org/2000/svg',obKey='P',PN={L:'Leadership',C:'Communication',D:'Decision making',S:'Situational awareness',M:'Workload management',P:'Procedures',H:'Handling',A:'Automation',K:'Knowledge'},PK={K:0,P:1,C:2,A:3,H:4,L:5,D:6,S:7,M:8};
+OBD.forEach(function(c){c.behaviors.forEach(function(b,i){OBT[b.code]=b.text})});
+var oi=0;OBD.forEach(function(c){c.behaviors.forEach(function(b){OBI[b.code]=oi++})});
+function obs(){var p=page();if(!p.o||Array.isArray(p.o)){var n={};(p.o||[]).forEach(function(c){n[c]='+'});p.o=n}return p.o}
+function obCodes(){var o=obs();return Object.keys(o).sort(function(a,b){return OBI[a]-OBI[b]})}
+function wrap(t,mw){var w=t.split(' '),l=[],c='';w.forEach(function(x){var n=c?c+' '+x:x;if(cx.measureText(n).width>mw&&c){l.push(c);c=x}else c=n});if(c)l.push(c);return l}
+function cnt(){var o=obs(),p=0,z=0,m=0;Object.keys(o).forEach(function(k){if(o[k]==='+')p++;else if(o[k]==='0')z++;else m++});return[p,z,m]}
+function drawOB(){var L=obCodes();if(!L.length)return;var o=obs(),n=S.night,ct=cnt();
+ var B=n?'#7fb0ff':'#1c4fd6',R=n?'#ff7b7b':'#d02b2b',Z=n?'#aeb8cc':'#4b5870',P=34,last=118+P*25,N=L.length,x=184,mx=W-24;
+ var ly=function(k){return last-P*(N-k)};
+ var hb=ly(-1)-8;cx.textAlign='left';cx.fillStyle=n?'#aab3c2':'#6d7482';cx.font='700 10px ui-monospace,Menlo,monospace';cx.fillText('OBSERVABLE BEHAVIORS',108,hb);
+ L.forEach(function(c,i){var s2=o[c],col=s2==='+'?B:s2==='0'?Z:R,y=ly(i)-8;
+  cx.fillStyle=col;cx.font='700 15px ui-monospace,Menlo,monospace';cx.fillText(s2==='+'?'+':s2==='0'?'0':'\u2212',108,y);
+  cx.font='700 12px ui-monospace,Menlo,monospace';cx.fillText(c,128,y);
+  var t=OBT[c]||'',f=14;cx.font='500 14px -apple-system,system-ui,sans-serif';if(cx.measureText(t).width>mx-x){while(t.length>1&&cx.measureText(t+'\u2026').width>mx-x)t=t.slice(0,-1);t=t.replace(/[\s,;:]+$/,'')+'\u2026'}
+  cx.fillStyle=n?'#dfe5f0':'#2a3347';cx.fillText(t,x,y)})}
+function renderOB(){var o=obs(),ct=cnt(),sc=$('obl').scrollTop;
+ $('obcap').textContent=PN[obKey];
+ $('obl').innerHTML='<div class="lg"><span><i class="p">+</i>Positive</span><span><i class="z">0</i>Neutral</span><span><i class="m">\u2212</i>Negative</span></div>'+OBD[PK[obKey]].behaviors.map(function(b){var v=o[b.code];return '<div class="ob'+(v==='+'?' sp':v==='0'?' sz':v==='-'?' sm':'')+'" data-c="'+b.code+'"><code>'+b.code+'</code><span class="t">'+b.text+'</span><span class="mk"><button class="p'+(v==='+'?' on':'')+'" data-s="+" aria-label="Plus">+</button><button class="z'+(v==='0'?' on':'')+'" data-s="0" aria-label="Zero">0</button><button class="m'+(v==='-'?' on':'')+'" data-s="-" aria-label="Minus">\u2212</button></span></div>'}).join('');$('obl').scrollTop=sc}
+function buildPyr(){var pz=$('obpyr');pz.innerHTML='';var AX=553,AY=58,BY=997,BL=35,BR=1075,INSET=62;
+ var lx=function(y){return AX-(y-AY)*(AX-BL)/(BY-AY)},rx=function(y){return AX+(y-AY)*(BR-AX)/(BY-AY)};
+ var poly=function(p){return p.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')};
+ var add=function(t,at,par){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);(par||pz).appendChild(e);return e};
+ add('polygon',{points:poly([[AX,AY],[BL,BY],[AX,BY]]),fill:'#000'});add('polygon',{points:poly([[AX,AY],[BR,BY],[AX,BY]]),fill:'#95b3df'});
+ var R=[],tipY=268;
+ R.push({k:'L',p:[[AX,AY],[lx(tipY),tipY],[AX,tipY]],f:'#000',i:'#4a78c9',x:AX-38,y:222});R.push({k:'C',p:[[AX,AY],[AX,tipY],[rx(tipY),tipY]],f:'#95b3df',i:'#000',x:AX+45,y:222});
+ var band=function(a,b){return[[lx(a)+INSET,a],[rx(a)-INSET,a],[rx(b)-INSET,b],[lx(b)+INSET,b]]};
+ [['D',278,370,'#d09a94'],['S',392,486,'#b35a50'],['M',508,602,'#8b3d39'],['P',626,720,'#c8d6a2'],['HA',744,836,'#a3b866'],['K',862,955,'#7f9450']].forEach(function(b){var k=b[0],y0=b[1],y1=b[2],f=b[3],pts=band(y0,y1),cy=(y0+y1)/2;
+  if(k==='HA'){R.push({k:'H',p:[pts[0],[AX,y0],[AX,y1],pts[3]],f:f,i:'#000',x:AX-175,y:cy});R.push({k:'A',p:[[AX,y0],pts[1],pts[2],[AX,y1]],f:f,i:'#000',x:AX+175,y:cy})}
+  else R.push({k:k,p:pts,f:f,i:'#000',x:AX,y:cy})});
+ R.forEach(function(r){var g=add('g',{'class':'pz'+(r.k===obKey?' picked':''),tabindex:'0',role:'button','aria-label':PN[r.k]});add('polygon',{'class':'shape',points:poly(r.p),fill:r.f},g);var t=add('text',{x:r.x,y:r.y,fill:r.i},g);t.textContent=r.k;
+  g.addEventListener('click',function(){obKey=r.k;$('obl').scrollTop=0;buildPyr();renderOB()})})}
+$('ob').onclick=function(){$('obp').hidden=false;buildPyr();renderOB()};
+$('obx').onclick=function(){$('obp').hidden=true;draw()};
+$('obl').onclick=function(e){var b=e.target.closest('button[data-s]');if(!b)return;var row=b.closest('.ob'),c=row.dataset.c,o=obs(),sg=b.dataset.s;if(o[c]===sg)delete o[c];else o[c]=sg;sv();renderOB();draw()};
+// drawing
+var cur=null,erasing=false,del=[];
+function pt(e){var r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*W*10)/10,Math.round((e.clientY-r.top)/r.height*H*10)/10,e.pointerType==='pen'?(e.pressure||.5):.5]}
+function allowed(e){return e.pointerType==='pen'||e.pointerType==='mouse'||S.finger}
+function eraseAt(p){var s=page().s,R=14;for(var i=s.length-1;i>=0;i--){var hit=s[i].p.some(function(q){var dx=q[0]-p[0],dy=q[1]-p[1];return dx*dx+dy*dy<R*R});if(hit){del.push({i:i,s:s[i]});s.splice(i,1);draw()}}}
+cv.addEventListener('pointerdown',function(e){if(!allowed(e))return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ var p=pt(e);if(S.er||e.buttons&32){erasing=true;del=[];eraseAt(p);return}
+ cur={c:S.pen,w:S.w,p:[p]};page().s.push(cur);stroke(cur)});
+cv.addEventListener('pointermove',function(e){if(!allowed(e))return;
+ var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(!ev.length)ev=[e];
+ if(erasing){ev.forEach(function(x){eraseAt(pt(x))});return}
+ if(!cur)return;cx.setTransform(scale,0,0,scale,0,0);cx.lineCap='round';cx.strokeStyle=COL[S.night?'night':'day'][cur.c];
+ ev.forEach(function(x){cur.p.push(pt(x));seg(cur,cur.p.length-1)})});
+function up(e){if(erasing){erasing=false;if(del.length)undo.push({t:'del',l:del.slice().reverse()});sv();return}
+ if(cur){undo.push({t:'add',s:cur});cur=null;sv()}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+['touchstart','touchmove','gesturestart'].forEach(function(n){cv.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+window.addEventListener('resize',size);
+ui();size();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+})();
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body></html>
