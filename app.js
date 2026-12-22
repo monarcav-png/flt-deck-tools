@@ -177,232 +177,72 @@ side('tabM','MALF FLOW','Malfunction flow',6);
 side('tabF','FUEL LEAK','Fuel leak management',7);
 var s=0;try{s=parseInt(localStorage.getItem('fjet_tab'))||0}catch(e){}if(s<0||s>4)s=0;go(s)})();
 
-/* Fuel leak management */
+/* Fuel leak management (from Flight Tools iPad) */
 (function(){
-var $=function(i){return document.getElementById('fl-'+i)};
-var STORAGE_KEY="fjet_fleak";
-var localDB={get:async function(k){try{var r=localStorage.getItem(k);return r?{key:k,value:r}:null}catch(e){return null}},set:async function(k,v){try{localStorage.setItem(k,v);return{key:k,value:v}}catch(e){return null}}};
-// ---------- State ----------
-const state = {
-  time1h:null, time1m:null, r1qtyL:null, r1qtyC:null, r1qtyR:null,
-  time2h:null, time2m:null, r2qtyL:null, r2qtyC:null, r2qtyR:null,
-  tz1h:null, tz1m:null, tz1tot:null, tz1cal:null,
-  tz2h:null, tz2m:null, tz2tot:null, tz2cal:null
-};
-
-let saveTimeout;
-function scheduleSave(){
-  clearTimeout(saveTimeout);
-  const statusEl = $('saveStatus');
-  statusEl.textContent = "SAVING...";
-  saveTimeout = setTimeout(async ()=>{
-    const saved = await localDB.set(STORAGE_KEY, JSON.stringify(state));
-    statusEl.textContent = saved ? "SAVED" : "SAVE FAILED";
-    setTimeout(()=>{ if(statusEl.textContent==="SAVED") statusEl.textContent=""; }, 1200);
-  }, 400);
+var K='fjet_fl2',S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){S={};}
+function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+var $=function(i){return document.getElementById(i);};
+function num(v){var n=parseFloat(v);return(v===''||v==null||isNaN(n))?null:n;}
+function f1(v){return v==null?'—':v.toFixed(1);}
+function sg(v){return v==null?'—':(v>0?'+':'')+v.toFixed(1)+' t';}
+function pT(v){var m=String(v||'').replace(/[^0-9]/g,'');if(m.length<3||m.length>4)return null;var h=+m.slice(0,m.length-2),mi=+m.slice(-2);if(h>23||mi>59)return null;return h*60+mi;}
+function elap(a,b){var x=pT(S[a]),y=pT(S[b]);return(x==null||y==null)?null:(y-x+1440)%1440;}
+function p2(n){return('0'+n).slice(-2);}
+function es(m){return m==null?'—':('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);}
+function inp(k,ph){return '<input type="number" step="0.1" inputmode="decimal" data-k="'+k+'" placeholder="'+(ph||'0.0')+'">';}
+function trow(label,a){return '<div class="fl-tr"><label>'+label+' (UTC)</label><input class="fl-t" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-k="'+a+'" data-time="1" placeholder="HHMM"><button type="button" class="fl-now" data-now="'+a+'">Now</button></div>';}
+function res(label,id){return '<div class="result"><span class="r-label">'+label+'</span><span class="r-value" id="'+id+'">—</span></div>';}
+function eic3(n){return trow('Reading '+n+' time','t'+n)+'<div class="fl-eic"><div class="fl-fq"><b>FUEL QTY</b>'+
+ '<div><i><span class="mk" id="mkL'+n+'"></span>L<span class="mk"></span></i>'+inp('r'+n+'L')+'</div><div><i>C</i>'+inp('r'+n+'C')+'</div><div><i><span class="mk"></span>R<span class="mk" id="mkR'+n+'"></span></i>'+inp('r'+n+'R')+'</div></div>'+
+ '<div class="fl-tot"><em>TOTAL FUEL</em><strong id="tot'+n+'">—</strong><small>KGS X<br>1000</small></div></div>';}
+var FMC="<div class=\"scr\"><div class=\"t h\" style=\"left:501px;transform:translateX(-50%);top:58px\">UAE348 PROGRESS 2/</div><div class=\"t s\" style=\"left:200px;top:98px\">H/WIND</div><div class=\"t s\" style=\"left:501px;transform:translateX(-50%);top:98px\">WIND</div><div class=\"t s\" style=\"right:166px;top:98px\">X/WIND</div><div class=\"t v\" style=\"left:200px;top:132px\">2<span class=\"u\">KT</span></div><div class=\"t v\" style=\"left:501px;transform:translateX(-50%);top:132px\">180`/30</div><div class=\"t v\" style=\"right:166px;top:132px\">R 28<span class=\"u\">KT</span></div><div class=\"t s\" style=\"left:200px;top:171px\">XTK ERROR</div><div class=\"t s\" style=\"right:166px;top:171px\">VTK ERROR</div><div class=\"t v\" style=\"left:172px;top:206px\">L 0.1<span class=\"u\">NM</span></div><div class=\"t v\" style=\"right:166px;top:206px\">+10<span class=\"u\">FT</span></div><div class=\"t s\" style=\"left:200px;top:246px\">TAS</div><div class=\"t s\" style=\"right:166px;top:246px\">SAT</div><div class=\"t v\" style=\"left:172px;top:276px\">420<span class=\"u\">KT</span></div><div class=\"t v\" style=\"right:166px;top:276px\">-25`<span class=\"u\">C</span></div><div class=\"t s\" style=\"left:200px;top:319px\">LEFT</div><div class=\"t s\" style=\"left:521px;transform:translateX(-50%);top:319px\">FUEL USED</div><div class=\"t s\" style=\"right:166px;top:319px\">RIGHT</div><div class=\"t v\" style=\"left:200px;top:352px\">0.0</div><div class=\"t s\" style=\"left:398px;top:352px\">TOT</div><div class=\"t v\" style=\"left:534px;top:352px\">0.0</div><div class=\"t v\" style=\"right:166px;top:352px\">0.0</div><div class=\"t s\" style=\"left:501px;transform:translateX(-50%);top:429px\">FUEL QTY</div><div class=\"t s\" style=\"left:172px;top:465px\">TOTALIZER</div><div class=\"t s\" style=\"right:166px;top:465px\">CALCULATED</div>@@A@@@@B@@</div>";
+function eic2(n){return trow('Reading '+n+' time','z'+n)+'<div class="fl-fw"><div class="fl-fmc">'+FMC.replace('@@A@@','<input class="a" type="number" step="0.1" inputmode="decimal" data-k="z'+n+'tot" placeholder="0.0">').replace('@@B@@','<input class="b" type="number" step="0.1" inputmode="decimal" data-k="z'+n+'cal" placeholder="0.0">')+'</div></div>';}
+$('flRoot').innerHTML=
+ '<div class="card"><h2>Step 1 · Engine fuel leak</h2><div class="fl-two"><div class="fl-left">'+eic3(1)+'<div style="height:8px"></div>'+eic3(2)+'</div><div class="fl-right"><h2>Summary</h2>'+
+ res('Reading 1 imbalance','imb1')+res('Reading 2 imbalance','imb2')+res('Elapsed','elapsed')+res('Δ Imbalance (L−R)','delta')+'<div class="fl-st" id="st1">Awaiting both readings</div><button class="fl-rst" id="rst1">Reset Step 1</button></div></div></div>'+
+ '<div class="card"><h2>Step 2 · Main tank leak</h2><div class="fl-lock" id="lock2">Available once Step 1 confirms an engine fuel leak.</div>'+
+ '<div id="sec2" style="display:none"><div class="fl-two"><div class="fl-left">'+eic2(1)+'<div style="height:8px"></div>'+eic2(2)+'</div><div class="fl-right"><h2>Summary</h2>'+res('Reading 1 discrepancy','disc1')+res('Reading 2 discrepancy','disc2')+res('Elapsed','zel')+res('Δ Discrepancy','zdelta')+'<div class="fl-st" id="st2">Awaiting both readings</div><button class="fl-rst" id="rst2">Reset Step 2</button></div></div></div></div>';
+function status(el,delta,elp,txtYes){
+  if(delta==null||elp==null||elp===0){el.className='fl-st';el.textContent=(elp===0)?'Need time between readings':'Awaiting both readings';return false;}
+  if(elp<=30&&Math.abs(delta)>=0.5){el.className='fl-st bad';el.textContent=txtYes;return true;}
+  el.className='fl-st ok';el.textContent='Not confirmed';return false;
 }
-
-function fmt(v, d=1){ return (v===null||v===undefined||isNaN(v)) ? "—" : v.toFixed(d); }
-function toMinutes(h,m){
-  if(h===null||h===undefined||m===null||m===undefined) return null;
-  if(isNaN(h)||isNaN(m)) return null;
-  if(h<0||h>23||m<0||m>59) return null;
-  return h*60+m;
-}
-function elapsedMinutesRaw(h1,m1,h2,m2){
-  const a = toMinutes(h1,m1), b = toMinutes(h2,m2);
-  if(a===null || b===null) return null;
-  return (b-a+1440)%1440;
-}
-function elapsedStr(h1,m1,h2,m2){
-  const mins = elapsedMinutesRaw(h1,m1,h2,m2);
-  if(mins===null) return '—';
-  const h = Math.floor(mins/60), mm = mins%60;
-  return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-}
-
-// ---------- STEP 1: L/C/R Tank Check (Engine Fuel Leak) ----------
-function renderReading(prefix){
-  const l = state[prefix+'qtyL'], c = state[prefix+'qtyC'], r = state[prefix+'qtyR'];
-  const total = (l!==null && c!==null && r!==null) ? l+c+r : null;
-  const imbalance = (l!==null && r!==null) ? l-r : null;
-  $(prefix+'qtyTotal').textContent = total===null ? '—' : fmt(total);
-  const imbEl = $(prefix+'imbalance');
-  imbEl.textContent = imbalance===null ? '—' : (imbalance>0?'+':'')+fmt(imbalance)+' t';
-
-  const triEl = $(prefix+'triangle');
-  if(triEl){
-    if(imbalance===null || imbalance===0){
-      triEl.className = 'low-tri hidden';
-    }else if(imbalance<0){
-      // L is lower than R — point left, toward L
-      triEl.className = 'low-tri left';
-    }else{
-      // R is lower than L — point right, toward R
-      triEl.className = 'low-tri right';
-    }
-  }
-
-  const lMark = $(prefix+'Lmark');
-  const rMark = $(prefix+'Rmark');
-  if(lMark && rMark){
-    if(imbalance===null || imbalance===0){
-      lMark.className = 'low-tri-down hidden';
-      rMark.className = 'low-tri-down hidden';
-    }else if(imbalance<0){
-      lMark.className = 'low-tri-down';
-      rMark.className = 'low-tri-down hidden';
-    }else{
-      lMark.className = 'low-tri-down hidden';
-      rMark.className = 'low-tri-down';
-    }
-  }
-  return imbalance;
-}
-
-function recalcStep1(){
-  const imb1 = renderReading('r1');
-  const imb2 = renderReading('r2');
-
-  $('lcImb1').textContent = imb1===null ? '—' : (imb1>0?'+':'')+fmt(imb1)+' t';
-  $('lcImb2').textContent = imb2===null ? '—' : (imb2>0?'+':'')+fmt(imb2)+' t';
-
-  const haveT1 = state.time1h!==null && state.time1m!==null;
-  const haveT2 = state.time2h!==null && state.time2m!==null;
-  const elapsedMin = (haveT1 && haveT2) ? elapsedMinutesRaw(state.time1h, state.time1m, state.time2h, state.time2m) : null;
-  $('elapsed').textContent = (haveT1 && haveT2) ? elapsedStr(state.time1h, state.time1m, state.time2h, state.time2m) : '—';
-
-  const delta = (imb1!==null && imb2!==null) ? imb2-imb1 : null;
-  $('delta').textContent = delta===null ? '—' : fmt(delta)+' t';
-
-  const statusEl = $('status');
-  if(delta===null || elapsedMin===null || elapsedMin===0){
-    statusEl.className = 'leak-status pending';
-    statusEl.textContent = (elapsedMin===0) ? 'Need time between readings' : 'Awaiting both readings';
-  }else if(elapsedMin<=30 && Math.abs(delta) >= 0.5){
-    statusEl.className = 'leak-status confirmed';
-    statusEl.textContent = 'ENGINE LEAK CONFIRMED';
-  }else{
-    statusEl.className = 'leak-status not-confirmed';
-    statusEl.textContent = 'Not confirmed';
-  }
-
-  const step1Confirmed = statusEl.className.indexOf('confirmed')>=0 && statusEl.className.indexOf('not-confirmed')<0;
-  $('step2Section').style.display = step1Confirmed ? 'block' : 'none';
-  $('step2Locked').style.display = step1Confirmed ? 'none' : 'block';
-}
-
-// ---------- STEP 2: Totalizer vs Calculated (Main Tank Leak) ----------
-function recalcStep2(){
-  const disc1 = (state.tz1tot!==null && state.tz1cal!==null) ? state.tz1tot - state.tz1cal : null;
-  const disc2 = (state.tz2tot!==null && state.tz2cal!==null) ? state.tz2tot - state.tz2cal : null;
-  $('tz1disc').textContent = disc1===null ? '—' : (disc1>0?'+':'')+fmt(disc1)+' t';
-  $('tz2disc').textContent = disc2===null ? '—' : (disc2>0?'+':'')+fmt(disc2)+' t';
-
-  const haveT1 = state.tz1h!==null && state.tz1m!==null;
-  const haveT2 = state.tz2h!==null && state.tz2m!==null;
-  const elapsedMin = (haveT1 && haveT2) ? elapsedMinutesRaw(state.tz1h, state.tz1m, state.tz2h, state.tz2m) : null;
-  $('tzElapsed').textContent = (haveT1 && haveT2) ? elapsedStr(state.tz1h, state.tz1m, state.tz2h, state.tz2m) : '—';
-
-  const delta = (disc1!==null && disc2!==null) ? disc2-disc1 : null;
-  $('tzDelta').textContent = delta===null ? '—' : fmt(delta)+' t';
-
-  const statusEl = $('tzStatus');
-  if(delta===null || elapsedMin===null || elapsedMin===0){
-    statusEl.className = 'leak-status pending';
-    statusEl.textContent = (elapsedMin===0) ? 'Need time between readings' : 'Awaiting both readings';
-  }else if(elapsedMin<=30 && Math.abs(delta) >= 0.5){
-    statusEl.className = 'leak-status confirmed';
-    statusEl.textContent = 'MAIN TANK LEAK CONFIRMED';
-  }else{
-    statusEl.className = 'leak-status not-confirmed';
-    statusEl.textContent = 'Not confirmed';
-  }
-}
-
-// ---------- Wiring ----------
-function wireTimeField(elId, stateKey, max, onChange){
-  $(elId).addEventListener('input', (e)=>{
-    let v = e.target.value === "" ? null : parseInt(e.target.value, 10);
-    if(v!==null && (isNaN(v) || v<0 || v>max)) v = null;
-    state[stateKey] = v;
-    onChange(); scheduleSave();
+function calc(){
+  var imb=[null,null,null];
+  [1,2].forEach(function(n){
+    var l=num(S['r'+n+'L']),c=num(S['r'+n+'C']),r=num(S['r'+n+'R']);
+    var tot=(l!=null&&c!=null&&r!=null)?l+c+r:null,im=(l!=null&&r!=null)?l-r:null;imb[n]=im;
+    $('tot'+n).textContent=f1(tot);
+    $('imb'+n).textContent=sg(im)+(im==null||im===0?'':(im<0?' ◂':' ▸'));
+    $('mkL'+n).textContent=(im!=null&&im<0)?'◀':'';$('mkR'+n).textContent=(im!=null&&im>0)?'▶':'';
   });
+  var e1=elap('t1','t2');$('elapsed').textContent=es(e1);
+  var d1=(imb[1]!=null&&imb[2]!=null)?imb[2]-imb[1]:null;$('delta').textContent=d1==null?'—':d1.toFixed(1)+' t';
+  var conf=status($('st1'),d1,e1,'ENGINE LEAK CONFIRMED');
+  $('sec2').style.display=conf?'block':'none';$('lock2').style.display=conf?'none':'block';if(conf)fit();
+  var dc=[null,null,null];
+  [1,2].forEach(function(n){var t=num(S['z'+n+'tot']),c=num(S['z'+n+'cal']);dc[n]=(t!=null&&c!=null)?t-c:null;$('disc'+n).textContent=sg(dc[n]);});
+  var e2=elap('z1','z2');$('zel').textContent=es(e2);
+  var d2=(dc[1]!=null&&dc[2]!=null)?dc[2]-dc[1]:null;$('zdelta').textContent=d2==null?'—':d2.toFixed(1)+' t';
+  status($('st2'),d2,e2,'MAIN TANK LEAK CONFIRMED');
 }
-
-wireTimeField('time1h','time1h',23, recalcStep1);
-wireTimeField('time1m','time1m',59, recalcStep1);
-wireTimeField('time2h','time2h',23, recalcStep1);
-wireTimeField('time2m','time2m',59, recalcStep1);
-['r1qtyL','r1qtyC','r1qtyR','r2qtyL','r2qtyC','r2qtyR'].forEach(id=>{
-  $(id).addEventListener('input', (e)=>{
-    state[id] = e.target.value === "" ? null : parseFloat(e.target.value);
-    recalcStep1(); scheduleSave();
-  });
-});
-$('resetBtn').addEventListener('click', ()=>{
-  Object.assign(state, {
-    time1h:null, time1m:null, r1qtyL:null, r1qtyC:null, r1qtyR:null,
-    time2h:null, time2m:null, r2qtyL:null, r2qtyC:null, r2qtyR:null
-  });
-  applyStep1ToUI();
-  scheduleSave();
-});
-
-wireTimeField('tz1h','tz1h',23, recalcStep2);
-wireTimeField('tz1m','tz1m',59, recalcStep2);
-wireTimeField('tz2h','tz2h',23, recalcStep2);
-wireTimeField('tz2m','tz2m',59, recalcStep2);
-['tz1tot','tz1cal','tz2tot','tz2cal'].forEach(id=>{
-  $(id).addEventListener('input', (e)=>{
-    state[id] = e.target.value === "" ? null : parseFloat(e.target.value);
-    recalcStep2(); scheduleSave();
-  });
-});
-$('tzResetBtn').addEventListener('click', ()=>{
-  Object.assign(state, {
-    tz1h:null, tz1m:null, tz1tot:null, tz1cal:null,
-    tz2h:null, tz2m:null, tz2tot:null, tz2cal:null
-  });
-  applyStep2ToUI();
-  scheduleSave();
-});
-
-function applyStep1ToUI(){
-  $('time1h').value = state.time1h===null ? '' : state.time1h;
-  $('time1m').value = state.time1m===null ? '' : state.time1m;
-  $('time2h').value = state.time2h===null ? '' : state.time2h;
-  $('time2m').value = state.time2m===null ? '' : state.time2m;
-  ['r1qtyL','r1qtyC','r1qtyR','r2qtyL','r2qtyC','r2qtyR'].forEach(id=>{
-    $(id).value = state[id]===null ? '' : state[id];
-  });
-  recalcStep1();
-}
-
-function applyStep2ToUI(){
-  $('tz1h').value = state.tz1h===null ? '' : state.tz1h;
-  $('tz1m').value = state.tz1m===null ? '' : state.tz1m;
-  $('tz2h').value = state.tz2h===null ? '' : state.tz2h;
-  $('tz2m').value = state.tz2m===null ? '' : state.tz2m;
-  ['tz1tot','tz1cal','tz2tot','tz2cal'].forEach(id=>{
-    $(id).value = state[id]===null ? '' : state[id];
-  });
-  recalcStep2();
-}
-
-// ---------- Init ----------
-async function loadState(){
-  try{
-    const result = await localDB.get(STORAGE_KEY);
-    if(result && result.value){
-      Object.assign(state, JSON.parse(result.value));
-    }
-  }catch(e){ /* start fresh */ }
-  applyStep1ToUI();
-  applyStep2ToUI();
-}
-
-loadState();
-
+var root=$('flRoot');
+function fit(){root.querySelectorAll('.fl-fw').forEach(function(w){var W=w.clientWidth;if(!W)return;var k=W/1000;w.style.height=(606*k)+'px';w.firstChild.style.transform='scale('+k+')';w.firstChild.style.margin='0';});}
+if(window.ResizeObserver){var ro=new ResizeObserver(fit);root.querySelectorAll('.fl-fw').forEach(function(w){ro.observe(w);});}
+window.addEventListener('resize',fit);
+root.querySelectorAll('input[data-k]').forEach(function(e){var k=e.dataset.k;e.value=S[k]==null?'':S[k];
+  e.addEventListener('input',function(){
+    if(e.dataset.time){var v=e.value.replace(/[^0-9:]/g,''),d=v.replace(/:/g,'');if(d.length>=3)v=d.slice(0,d.length-2)+':'+d.slice(-2);e.value=v;}
+    if(/^r[12][LR]$/.test(k)&&e.value.indexOf('.')<0){var n=parseFloat(e.value),g=0;
+      if(!isNaN(n)&&n>31.5){while(n>31.5&&g<3){n/=10;g++;}e.value=n.toFixed(1);}}
+    if(/^z[12](tot|cal)$/.test(k)){var raw=e.value,dots=(raw.match(/\./g)||[]).length;
+      if(dots===0||(e._auto&&dots===1)){var dg=raw.replace(/\./g,'').replace(/[^0-9]/g,'').slice(0,4);
+        if(dg.length>=3){e.value=dg.slice(0,-1)+'.'+dg.slice(-1);e._auto=true;}else{e.value=dg;e._auto=false;}}
+      else{e._auto=false;}}
+    S[k]=e.value;save();calc();});});
+root.querySelectorAll('[data-now]').forEach(function(b){b.addEventListener('click',function(){var d=new Date(),i=root.querySelector('input[data-k="'+b.dataset.now+'"]');i.value=p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());S[b.dataset.now]=i.value;save();calc();});});
+function reset(pre){Object.keys(S).forEach(function(k){if(pre.test(k))delete S[k];});root.querySelectorAll('input[data-k]').forEach(function(e){if(pre.test(e.dataset.k))e.value='';});save();calc();}
+$('rst1').addEventListener('click',function(){reset(/^(t[12]|r[12][LCR])$/);});
+$('rst2').addEventListener('click',function(){reset(/^z/);});
+calc();
 })();
-
