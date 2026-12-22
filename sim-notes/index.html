@@ -91,7 +91,14 @@ function paper(){var n=S.night;cx.fillStyle=n?'#1c222d':'#fbf7ea';cx.fillRect(0,
  cx.lineWidth=1.2;cx.strokeStyle=n?'#33425a':'#bcd3ec';for(var y=TOP;y<H-30;y+=LH){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
  cx.strokeStyle=n?'#6b3a3a':'#e7a3a3';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(86,0);cx.lineTo(86,H);cx.stroke();
  cx.fillStyle=n?'#7e8aa0':'#8a8576';cx.font='600 16px ui-monospace,Menlo,monospace';cx.fillText('CM'+S.tab,100,52);
- cx.textAlign='right';cx.fillText('Date ________   UTC ______',W-30,52);cx.textAlign='left'}
+ var pp=page();cx.fillText('Date '+(pp.d||'__________'),HD,52);cx.fillText('UTC '+(pp.u||'______'),HU,52)}
+var HD=W-400,HU=W-190;
+function pad(n){return(n<10?'0':'')+n}
+var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function hdrTap(p){if(p[1]>78||p[1]<22)return false;var f=p[0]>=HU-10&&p[0]<=W-6?'u':(p[0]>=HD-10&&p[0]<HU-10?'d':null);if(!f)return false;
+ var pg2=page(),n=new Date();
+ if(pg2[f])delete pg2[f];else pg2[f]=f==='d'?pad(n.getDate())+' '+MON[n.getMonth()]+' '+n.getFullYear():pad(n.getUTCHours())+':'+pad(n.getUTCMinutes());
+ sv();draw();return true}
 function seg(s,i){var a=s.p[i-1],b=s.p[i],pr=(a[2]+b[2])/2;cx.lineWidth=s.w*(0.55+pr*0.9);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
 function stroke(s){cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=COL[S.night?'night':'day'][s.c]||'#000';
  if(s.p.length==1){cx.fillStyle=cx.strokeStyle;cx.beginPath();cx.arc(s.p[0][0],s.p[0][1],s.w*.6,0,6.3);cx.fill();return}
@@ -253,6 +260,7 @@ function allowed(e){return e.pointerType==='pen'||e.pointerType==='mouse'||S.fin
 function eraseAt(p){var s=page().s,R=14;for(var i=s.length-1;i>=0;i--){var hit=s[i].p.some(function(q){var dx=q[0]-p[0],dy=q[1]-p[1];return dx*dx+dy*dy<R*R});if(hit){del.push({i:i,s:s[i]});s.splice(i,1);draw()}}}
 cv.addEventListener('pointerdown',function(e){if(!allowed(e))return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
  var p=pt(e);if(S.er||e.buttons&32){erasing=true;del=[];eraseAt(p);return}
+ if(hdrTap(p))return;
  cur={c:S.pen,w:S.w,p:[p]};page().s.push(cur);stroke(cur)});
 cv.addEventListener('pointermove',function(e){if(!allowed(e))return;
  var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(!ev.length)ev=[e];
