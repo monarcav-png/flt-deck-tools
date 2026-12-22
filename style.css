@@ -206,7 +206,7 @@ html.night #pgU{filter:brightness(.58) saturate(.8)}
 #pgM h2{margin:0 0 10px;font:400 15px 'Share Tech Mono',monospace;letter-spacing:.2em;color:#FFB000;text-align:center;text-transform:uppercase}
 #pgM .mbar{display:flex;justify-content:center;margin-bottom:8px}
 #pgM .mbar button{min-width:88px;padding:8px 14px;background:#151517;border:1px solid #2B2B2F;border-radius:6px;color:#9A9AA0;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
-#pgM #melSvg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;background:#0B0B0C;border-radius:8px;touch-action:manipulation}
+#pgM{width:min(calc(var(--pw)*1.05),calc(100vw - 24px))!important}#pgM #melSvg{display:block;width:100%;max-width:672px;height:auto;margin:0 auto;background:#0B0B0C;border-radius:8px;touch-action:manipulation}
 #melSvg .mb.lit rect{stroke:#E8A100;stroke-width:3.2}
 #melSvg .mb.dim{opacity:.3}
 #melSvg .lb{cursor:pointer;-webkit-tap-highlight-color:transparent}
