@@ -9,4 +9,4 @@ Open `https://monarcav-png.github.io/flt-deck-tools/` on the iPad, then Share â†
 - `/vnav-rnp/` â€” VNAV PAPI + RNP-AR pre-approach check
 
 - **SIM Notes** (`sim-notes/`): handwriting notebook for the sim, with CM1/CM2 tabs and an observable-behaviors panel. Open https://monarcav-png.github.io/flt-deck-tools/sim-notes/ on the iPad and use Add to Home Screen.
-- **Duty Time** (`duty-time/`): FDP and duty time calculator with a 24-hour wheel, laid out for phones. Open https://monarcav-png.github.io/flt-deck-tools/duty-time/ and use Add to Home Screen. Trial version: check results against the operations manual.
+- **Duty Time** (`duty-time/`): FDP and duty time calculator with a 24-hour wheel, laid out for phones and iPads (upright and on its side). Open https://monarcav-png.github.io/flt-deck-tools/duty-time/ and use Add to Home Screen. Trial version: check results against the operations manual.
