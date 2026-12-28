@@ -52,7 +52,7 @@ h1{font-size:18px;margin:0}
 .st.sub .hd{min-height:42px;padding-left:24px}
 .st.sub.open .n{line-height:46px}
 .bd{padding:2px 0 16px}
-.nt{font-size:13px;color:var(--mut);margin:0 0 10px}
+.nt{font-size:13px;color:var(--mut);margin:0 0 10px}.nt b{color:var(--fg)}
 .ch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .ch button,.kp button{background:var(--key);border:1px solid var(--line);border-radius:6px}
 .ch button{min-height:60px;padding:6px 8px;font-weight:700;font-size:15px;line-height:1.25}
@@ -115,9 +115,10 @@ h1{font-size:18px;margin:0}
  header{min-height:34px;margin:0}#clr{min-height:34px}
  #mini{padding:0 0 4px}#mini b{font-size:18px;line-height:1.2}
  #steps{flex:1 1 0;min-height:0;overflow-y:auto}
- #steps.legs .st:not(.sub):not([data-k=sec]),#steps.main .sub,#steps.num .nt,#steps.num [data-k=ann],#steps.num [data-k=ulr]{display:none}
+ #steps.legs .st:not(.sub):not([data-k=sec]),#steps.main .sub,#steps.num .nt:not(.keep),#steps.num .st:not(.open)[data-k=spl],#steps.num [data-k=ann],#steps.num [data-k=ulr]{display:none}
  .hd{min-height:40px}.hd .q{font-size:16px}.hd small{font-size:13.5px}.hd .n{font-size:19px}
  .st.sub .hd{min-height:38px;padding-left:16px}.st.open .n{font-size:28px;line-height:44px}.st.sub.open .n{line-height:42px}
+ @media (max-height:650px){.hd{min-height:36px}.st.sub .hd{min-height:33px}}
  .bd{padding:0 0 8px}.nt{font-size:13px;margin:0 0 6px;line-height:1.3}
  .ch button{min-height:52px}.kp{gap:5px}.kp button{min-height:44px;font-size:21px}.kp button.w2{font-size:15px}
 }
@@ -151,7 +152,7 @@ var DXB=240;
 function utc(){var n=new Date();return n.getUTCHours()*60+n.getUTCMinutes()}
 function dxb(){return(utc()+DXB)%1440}
 function now5(){return raw24(Math.round(dxb()/5)*5).replace(':','')}
-function fresh(){return{std:now5(),acc:'y',rest:null,sec:'1',from:'dxb',b1:'',g1:'',b2:'',g2:'',b3:'',ann:'0',dis:'',ifr:'',cur:null,utc:false,ulr:'0'}}
+function fresh(){return{std:now5(),acc:'y',rest:null,sec:'1',from:'dxb',b1:'',g1:'',b2:'',g2:'',b3:'',ann:'0',dis:'',ifr:'',cur:null,utc:false,ulr:'0',spl:''}}
 var S=fresh(),touched=false,newPad=true,rot=0;
 // Max FDP in minutes for 1, 2, 3 sectors. Source: Diversion Planner, Sheet2.
 var BAND=[[360,[780,735,690]],[480,[840,795,750]],[780,[780,735,690]],[1080,[720,675,630]],[1320,[660,615,570]]];
@@ -172,7 +173,7 @@ function dur(k){var v=S[k];if(v.length<(k[0]==='b'?3:2))return null;var m=+v.sli
 function plan(){var t=std(),o=[];if(t==null)return o;legs().every(function(k){var d=dur(k);if(d==null)return false;o.push({k:k,a:t,b:t+=d});return true});return o}
 function val(k){return k==='std'?std():dur(k)}
 // Captain's discretion (S.dis) and in-flight rest (S.ifr) are set on the wheel only
-function ready(k){return val(k)!=null}
+function ready(k){return val(k)!=null||k==='spl'&&!S.spl}
 // In-flight rest adds half its length to the FDP: 3:00 of rest = +1:30
 // Ultra Long Range: fixed max duty in place of the table. The wheel extends it to 22:00 in total.
 // Annex and in-flight rest add nothing on top of a ULR limit.
@@ -181,9 +182,12 @@ function ulr(){return ULR[S.ulr]||0}
 // Any annex time comes off the 3:00 of discretion available.
 function disTop(){return ulr()?ULR_TOP-ulr():180-ANNEX[S.ann]}
 function restExt(){return ulr()?0:Math.floor((dur('ifr')||0)/2)}
+// Split duty, from the consecutive rest on the ground: under 3:00 nil, 3:00 to 10:00 adds half
+function splExt(){var d=dur('spl')||0;return ulr()||d<180||d>600?0:Math.floor(d/2)}
+function splSay(){var d=dur('spl');return d==null?'':d<180?'under 3:00, nil':d>600?'over 10:00, nil':'adds '+hh(splExt())}
 function added(k){return k==='ifr'?restExt():dur(k)||0}
 function extra(){return added('dis')+restExt()}
-function isNum(k){return k==='std'||LEG.indexOf(k)>=0}
+function isNum(k){return k==='std'||k==='spl'||LEG.indexOf(k)>=0}
 function stdOK(d){var s=(newPad?'':S.std)+d,l=s.length;return l===1?+d<=2:l===2?+s<=23:l===3?+d<=5:l===4}
 
 function result(){
@@ -195,7 +199,7 @@ function result(){
  // The 22:00 row runs through midnight to 05:59.
  if(ulr())max=ulr();
  else if(S.acc==='y'){max=BAND[4][1][i];BAND.forEach(function(b){if(b[0]<=r.rep)max=b[1][i]})}else max=REST[S.rest][i];
- r.max=max;r.add=ulr()?0:ANNEX[S.ann]+restExt();r.dis=dur('dis')||0;r.end=r.rep+max+r.add;r.end2=r.end+r.dis;
+ r.max=max;r.add=ulr()?0:ANNEX[S.ann]+restExt()+splExt();r.dis=dur('dis')||0;r.end=r.rep+max+r.add;r.end2=r.end+r.dis;
  var pl=plan(),off=r.rep+REPORT[S.from]-t;r.legs=pl.filter(function(x){return x.k[0]==='b'}).map(function(x){return[x.a+off,x.b+off]});
  if(pl.length&&pl.length===legs().length){r.eta=pl[pl.length-1].b+off;r.late=r.end-(r.eta-t-off);r.margin=r.end-r.eta;r.over=r.eta-r.end2}
  return r}
@@ -209,6 +213,7 @@ function steps(){var L=[
  L.push({k:'from',q:'Departing from',done:!!S.from,a:S.from==='dxb'?'DXB':S.from?'Outstation':''},
  {k:'sec',q:'Sectors',done:!!S.sec,a:S.sec||''});
  var pl=plan();legs().forEach(function(k,i){var one=S.sec==1,p=pl[i];L.push({k:k,sub:!one,q:one?'Block time':k[0]==='b'?'Sector '+k[1]+' block':'On ground',t:p?hm(p.a)+' to '+hm(p.b):'',done:dur(k)!=null})});
+ if(!ulr())L.push({k:'spl',q:'Split duty',t:splSay(),done:ready('spl')});
  if(!ulr())L.push({k:'ann',q:'Annex',done:true,a:S.ann==='0'?'None':'Annex '+S.ann+', +'+hh(ANNEX[S.ann])});
  return L}
 function next(){var u=steps().filter(function(s){return !s.done})[0];S.cur=u?u.k:null;newPad=true}
@@ -225,13 +230,15 @@ function body(k){
  if(k==='sec')return chips(k,[['1','1'],['2','2'],['3','3']]);
  if(k==='from')return chips(k,[['dxb','DXB','Report 1:25 before'],['out','Outstation','Report 1:05 before']]);
  if(k==='ann')return '<p class="nt">Annex time comes off the discretion available. Maximum discretion now '+hh(disTop())+'.</p>'+chips(k,[['0','None'],['1','Annex 1','+0:30'],['3','Annex 3','+1:00'],['4','Annex 4','+1:00']]);
+ if(k==='spl'){var d=dur('spl'),G=legs().filter(function(x){return x[0]==='g'&&dur(x)!=null}).map(dur);
+  return '<p class="nt keep">Consecutive rest on the ground. 3:00 to 10:00 adds half to the FDP'+(d!=null?': <b>'+splSay()+'</b>':'')+'.'+(d>=180&&G.length&&Math.max.apply(null,G)<d?' This is longer than the time on ground you entered.':'')+'</p>'+pad(k)}
  return pad(k)}
 function num(k){if(k==='std'){var s=S.std+'____';s=s.slice(0,2)+':'+s.slice(2,4);return s.replace(/_/g,'<i>0</i>')}
  var z=('0000'+S[k]).slice(-4),n=4-S[k].length,o='';for(var i=0;i<4;i++){if(i===2)o+=':';if(i===0&&n>0)continue;o+=i<n?'<i>0</i>':z[i]}return o}
 function draw(){
  $('steps').className=/^[bg]\d$/.test(S.cur||'')&&S.sec>1?'legs':S.cur?'main'+(isNum(S.cur)?' num':''):'';
  $('steps').innerHTML=steps().map(function(s){var o=s.k===S.cur,n=isNum(s.k);
-  return '<div style="--c:var(--fg)" data-k="'+s.k+'" class="st'+(s.sub?' sub':'')+(o?' open':s.done?' done':' wait')+'"><button class="hd" data-open="'+s.k+'" aria-expanded="'+o+'"><span class="q">'+s.q+(s.t&&!o?'<small>'+s.t+'</small>':'')+'</span><span class="a'+(n?' n':'')+'">'+(n?(o?num(s.k):!s.done?'<i>add</i>':s.k==='std'?hm(std()):dur(s.k)!=null?hh(dur(s.k)):'–'):s.a)+'</span></button>'+(o?'<div class="bd">'+body(s.k)+'</div>':'')+'</div>'}).join('');
+  return '<div style="--c:var(--fg)" data-k="'+s.k+'" class="st'+(s.sub?' sub':'')+(o?' open':s.done?' done':' wait')+'"><button class="hd" data-open="'+s.k+'" aria-expanded="'+o+'"><span class="q">'+s.q+(s.t&&!o?'<small>'+s.t+'</small>':'')+'</span><span class="a'+(n?' n':'')+'">'+(n?(o?num(s.k):!s.done?'<i>add</i>':s.k==='std'?hm(std()):dur(s.k)!=null?hh(dur(s.k)):'No'):s.a)+'</span></button>'+(o?'<div class="bd">'+body(s.k)+'</div>':'')+'</div>'}).join('');
  dial();
  var op=document.querySelector('.st.open');if(op&&touched&&!dragging)op.scrollIntoView({block:'nearest'})}
 
