@@ -212,7 +212,9 @@ var S=fresh(),touched=false,newPad=true,rot=0;
 // Max FDP in minutes for 1, 2, 3 sectors. Source: Diversion Planner, Sheet2.
 var BAND=[[360,[780,735,690]],[480,[840,795,750]],[780,[780,735,690]],[1080,[720,675,630]],[1320,[660,615,570]]];
 var REST={mid:[690,660,630],out:[780,735,690]};
-var REPORT={dxb:85,out:65},ANNEX={0:0,1:30,3:60,4:60};
+// Report before STD. Ultra Long Range (LRV S1 and S2) reports 1:15 before from an outstation
+function report(){return S.from==='dxb'?85:ulr()?75:65}
+var ANNEX={0:0,1:30,3:60,4:60};
 function p2(n){return(n<10?'0':'')+n}
 // All sums run in DXB local time, because the FDP table is in local time.
 // S.utc only changes what is shown and typed: off() is what to add to a shown time to get DXB time.
@@ -248,14 +250,14 @@ function stdOK(d){var s=(newPad?'':S.std)+d,l=s.length;return l===1?+d<=2:l===2?
 function result(){
  var t=std(),r={};if(t==null)return r;r.std=t;
  if(!S.from)return r;
- r.rep=((t-REPORT[S.from])%1440+1440)%1440;
+ r.rep=((t-report())%1440+1440)%1440;
  if(S.acc==null||!S.sec||(S.acc==='n'&&!S.rest&&!ulr()))return r;
  var i=S.sec-1,max=null;
  // The 22:00 row runs through midnight to 05:59.
  if(ulr())max=ulr();
  else if(S.acc==='y'){max=BAND[4][1][i];BAND.forEach(function(b){if(b[0]<=r.rep)max=b[1][i]})}else max=REST[S.rest][i];
  r.max=max;r.add=ulr()?0:ANNEX[S.ann]+restExt()+splExt();r.dis=dur('dis')||0;r.end=r.rep+max+r.add;r.end2=r.end+r.dis;
- var pl=plan(),off=r.rep+REPORT[S.from]-t;r.legs=pl.filter(function(x){return x.k[0]==='b'}).map(function(x){return[x.a+off,x.b+off]});
+ var pl=plan(),off=r.rep+report()-t;r.legs=pl.filter(function(x){return x.k[0]==='b'}).map(function(x){return[x.a+off,x.b+off]});
  if(pl.length&&pl.length===legs().length){r.eta=pl[pl.length-1].b+off;r.late=r.end-(r.eta-t-off);r.margin=r.end-r.eta;r.over=r.eta-r.end2}
  return r}
 
@@ -283,7 +285,7 @@ function body(k){
  if(k==='ulr')return '<p class="nt">Sets the max duty. On the wheel you can extend it to '+hh(ULR_TOP)+' in total.</p>'+chips(k,[['0','No'],['1','LRV S1',hh(ULR[1])],['2','LRV S2',hh(ULR[2])]]);
  if(k==='rest')return chips(k,[['mid','18 to 30 h'],['out','Up to 18 h, or 30 h and over']]);
  if(k==='sec')return chips(k,[['1','1'],['2','2'],['3','3']]);
- if(k==='from')return chips(k,[['dxb','DXB','Report 1:25 before'],['out','Outstation','Report 1:05 before']]);
+ if(k==='from')return chips(k,[['dxb','DXB','Report 1:25 before'],['out','Outstation','Report '+(ulr()?'1:15':'1:05')+' before']]);
  if(k==='ann')return '<p class="nt">Annex time comes off the discretion available. Maximum discretion now '+hh(disTop())+'.</p>'+chips(k,[['0','None'],['1','Annex 1','+0:30'],['3','Annex 3','+1:00'],['4','Annex 4','+1:00']]);
  if(k==='spl'){var d=dur('spl'),G=legs().filter(function(x){return x[0]==='g'&&dur(x)!=null}).map(dur);
   return '<p class="nt keep">Consecutive rest on the ground. 3:00 to 10:00 adds half to the FDP'+(d!=null?': <b>'+splSay()+'</b>':'')+'.'+(d>=180&&G.length&&Math.max.apply(null,G)<d?' This is longer than the time on ground you entered.':'')+'</p>'+pad(k)}
