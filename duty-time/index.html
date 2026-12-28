@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Duty Time</title>
+<meta name="claude:search" content="A flight duty period (FDP) calculator for pilots. Turn a 24-hour wheel to set the departure time, an inner ring for captain discretion and another for in-flight rest, and the FDP end, discretion limit and latest ETD follow. Set acclimatisation, sectors, block time and time on ground beside it. Black background, made for an iPad. Also known as an FDP or duty time calculator.">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="FDP and duty time calculator with a 24-hour wheel.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duty Time">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="dutytime-180.png?v=1">
+<link rel="icon" type="image/png" href="dutytime-192.png?v=1">
+<style>
+@font-face{font-family:B612;font-weight:400;font-display:swap;src:url(fonts/b612-400.woff2) format("woff2")}
+@font-face{font-family:B612;font-weight:700;font-display:swap;src:url(fonts/b612-700.woff2) format("woff2")}
+</style>
+<style>
+:root{--bg:#000;--fg:#f2f4f8;--mut:#a3abba;--line:#2a2f3a;--key:#15181f;--bad:#ff8d85;--on:#000;--fdp:#2263d1;--rest:#1946a0;--dis:#e09f00;--max:#ff4545;--blk:#8b93a3;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-variant-numeric:tabular-nums;min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.4 B612,system-ui,sans-serif;padding-block:max(18px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.w{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 44px;align-items:start}
+@media (max-width:900px){.w{display:block;perspective:1400px;max-width:620px}.w:not(.flip)>main,.w.flip>#res{display:none}}
+</style></head>
+<body><div class="w">
+<style>
+.fl{display:none}
+@media (max-width:900px){.fl{display:flex;align-items:center;justify-content:center;gap:10px}
+ button.fl{width:100%;min-height:52px;margin:18px auto 0;max-width:540px;background:linear-gradient(#232936,#12151c);border:1px solid #3a4150;border-radius:26px;font-weight:700}
+ main>button.fl{max-width:none;position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));box-shadow:0 0 0 8px #000}
+ #mini{justify-content:space-between;gap:12px;padding:0 0 12px;color:var(--mut);font-size:13px}#mini b{display:block;font-size:19px;color:var(--fg)}}
+header{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:6px}
+h1{font-size:18px;margin:0}
+#clr{border:0;background:none;color:var(--mut);min-height:44px;padding:0 0 0 16px;font-size:14px}
+.st{border-top:1px solid var(--line)}
+.st:last-child{border-bottom:1px solid var(--line)}
+.hd{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:0;background:none;border:0;text-align:left}
+.hd .q{color:var(--mut);font-size:15px;display:flex;align-items:center;gap:12px}
+.hd .a{color:var(--c);font-weight:700;text-align:right}
+.hd .n{font-family:B612,system-ui,sans-serif;font-size:19px}
+.st.open .q{color:var(--fg);font-weight:700;font-size:18px}
+.st.open .n{font-size:32px;line-height:56px;letter-spacing:1px}
+.n i{font-style:normal;color:var(--mut);opacity:.4}
+.st.wait .q{color:var(--fg)}.st.wait .n i{color:var(--fg);opacity:1;font:400 15px B612,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px}
+.hd small{font:400 13px B612,system-ui,sans-serif;color:var(--mut)}
+.st.sub{border-top-color:transparent}
+.st.sub .hd{min-height:42px;padding-left:24px}
+.st.sub.open .n{line-height:46px}
+.bd{padding:2px 0 16px}
+.nt{font-size:13px;color:var(--mut);margin:0 0 10px}
+.ch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.ch button,.kp button{background:var(--key);border:1px solid var(--line);border-radius:6px}
+.ch button{min-height:60px;padding:6px 8px;font-weight:700;font-size:15px;line-height:1.25}
+.ch small{display:block;font-weight:400;font-size:12.5px;opacity:.8;margin-top:2px}
+.ch button.on{background:var(--c);border-color:var(--c);color:var(--on)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kp button{min-height:48px;font:400 21px B612,system-ui,sans-serif}
+.kp button.w2{font:700 14px B612,system-ui,sans-serif}
+.kp button:disabled{opacity:.28;cursor:default}
+.kp button.go:not(:disabled){background:var(--c);border-color:var(--c);color:var(--on)}
+</style>
+<main><header><h1>Duty Time</h1><button id="clr">Start over</button></header><div id="mini" class="fl"></div><div id="steps"></div><button class="fl" data-flip><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></svg>Back to wheel</button></main>
+<style>
+#res{min-width:0;order:-1}
+#dial{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#dial.drag{cursor:grabbing}
+#dial:focus{outline:none}#dial:focus-visible{outline:2px solid var(--fg);outline-offset:-2px;border-radius:12px}
+.sum{display:grid;grid-template-columns:minmax(104px,150px) minmax(0,1fr);gap:22px;align-items:center;max-width:540px;margin:6px auto 0}
+#gauge{width:100%;display:block}
+@media (max-width:480px){.sum{grid-template-columns:104px minmax(0,1fr);gap:14px}.sum .k{font-size:13.5px;white-space:nowrap}.sum .k::before{width:12px;margin-right:6px}.sum .lt b{font-size:22px}}
+#info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;max-width:470px;min-height:22px;margin:2px auto 0;font-size:14px;color:var(--mut)}
+#info{align-items:baseline;font-size:16px}#info b{font-size:20px;color:var(--fg);font-family:B612,system-ui,sans-serif}
+.clk{display:flex;justify-content:center;gap:4px;width:fit-content;margin:0 auto 8px;padding:3px;border:1px solid #2f3542;border-radius:24px;background:#0b0d12;color:var(--mut);font-size:14px}
+.clk span{padding:0 14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;border-radius:20px}
+.clk:not(.u) .dz,.clk.u .uz{background:#262c39;color:var(--fg)}
+.clk:not(.u) .uz b,.clk.u .dz b{color:var(--mut)}
+.clk b{color:var(--fg);font-size:17px;margin-left:3px}
+.dep{display:flex;justify-content:center;align-items:center;gap:22px;margin-bottom:2px}
+.dep #stdb{width:auto;height:auto;background:none;border:0;border-radius:8px;padding:0;font-weight:400;text-align:center;min-width:150px}
+.dep span{display:block;font-size:14px;color:var(--mut)}
+.dep b{display:block;font:700 46px/1.1 B612,system-ui,sans-serif}
+.dep button{width:56px;height:56px;background:linear-gradient(#232936,#12151c);border:1px solid #3a4150;border-radius:50%;font:700 15px B612,system-ui,sans-serif}
+#key,.adj{display:none}
+@media (max-width:900px) and (max-height:500px){#dial{max-width:calc((100vh - 16px)*1.1)!important}}
+@media (max-width:520px){
+ body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-bottom,0px))}
+ #dial{overflow:visible}
+ .clk{margin-bottom:4px}.clk b{font-size:18px}
+ .dep{gap:26px}.dep b{font-size:44px}.dep button:not(#stdb){width:52px;height:52px;font-size:17px}
+ #info,.sum .lt{display:none}
+ .sum{grid-template-columns:112px minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+ #key{display:block;width:100%;border-collapse:collapse;display:table}
+ #key td{padding:3px 0;font-size:16px;color:var(--mut);white-space:nowrap}
+ #key td+td{text-align:right;font-weight:700;font-size:19px;color:var(--fg);padding-left:10px}
+ #key td.d{color:var(--dis)}
+ #res #msg{margin:0;grid-column:1/-1;max-width:none;font-size:15px;text-align:center}
+ .adj{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+ .adj>div{display:flex;align-items:center;justify-content:space-between;background:#0d1016;border:1px solid #2f3542;border-radius:27px;padding:3px}
+ .adj button{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:#262c39;font-size:23px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .adj button:disabled{opacity:.35}
+ .adj span{text-align:center;font-size:12px;line-height:1.2;color:var(--mut);white-space:nowrap}
+ .adj b{display:block;font-size:19px;color:var(--fg)}
+ .hd{min-height:52px}.hd .q{font-size:17px}.hd small{font-size:14px}.hd .n{font-size:21px}.nt{font-size:14.5px}
+ .kp button{min-height:54px;font-size:24px}.kp button.w2{font-size:16px}
+ button.fl{margin-top:14px}
+}
+@media (min-width:901px){#res{position:sticky;top:18px}}
+#dial{display:block;width:100%;max-width:620px;margin:0 auto}
+.lt{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--line);padding:12px 0 2px;max-width:470px;margin:8px auto 0}
+.k::before{content:'';display:inline-block;width:22px;border-top:3px dashed var(--fg);vertical-align:4px;margin-right:10px}.k.d::before{border-color:var(--dis)}
+#ltd{border-top:0;margin-top:0;padding-top:0}#ltd[hidden]{display:none}#ltd b{color:var(--dis)!important}
+.lt b{font:700 30px/1.2 B612,system-ui,sans-serif}
+#dial text,#gauge text{font-family:B612,system-ui,sans-serif;fill:var(--mut);text-anchor:middle}
+#dial .s,#gauge .s{font-family:B612,system-ui,sans-serif}
+#msg{grid-column:2;max-width:470px;margin:-18px 0 0;width:100%;font-size:14px;color:var(--mut);min-height:20px}
+#msg.dis{color:var(--dis)}
+#msg.bad{color:var(--bad);font-weight:700}
+</style>
+<section id="res" aria-live="polite"><button class="clk" id="clk" aria-live="off"><span class="uz">UTC <b id="utc"></b></span><span class="dz">DXB <b id="dxb"></b></span></button>
+<div class="dep"><button data-min="-1" aria-label="One minute earlier">−1</button><button id="stdb" aria-label="Switch between DXB and UTC"><span id="stdz">STD</span><b id="std"></b></button><button data-min="1" aria-label="One minute later">+1</button></div>
+<svg id="dial" viewBox="-94 -62 628 564" role="slider" tabindex="0" aria-label="Departure time wheel" aria-valuemin="0" aria-valuemax="1439"></svg>
+<div class="adj"><div><button data-adj="dis" data-s="-1" aria-label="Less discretion">−</button><span>Discretion<b id="adD"></b></span><button data-adj="dis" data-s="1" aria-label="More discretion">+</button></div><div><button data-adj="ifr" data-s="-1" aria-label="Less in-flight rest">−</button><span>In-flight rest<b id="adR"></b></span><button data-adj="ifr" data-s="1" aria-label="More in-flight rest">+</button></div></div>
+<div class="sum"><svg id="gauge" viewBox="0 0 120 120" role="img"></svg><div>
+<table id="key"></table><div id="info"></div>
+<div class="lt"><span class="k">Latest ETD</span><b id="lat">--:--</b></div>
+<div class="lt" id="ltd" hidden><span class="k d">With discretion</span><b id="lat2"></b></div></div><p id="msg"></p></div>
+<button class="fl" data-flip><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg>Enter data</button></section>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+// The device's UTC clock, whatever time zone the tablet is set to. DXB is UTC+4 all year.
+var DXB=240;
+function utc(){var n=new Date();return n.getUTCHours()*60+n.getUTCMinutes()}
+function dxb(){return(utc()+DXB)%1440}
+function now5(){return raw24(Math.round(dxb()/5)*5).replace(':','')}
+function fresh(){return{std:now5(),acc:'y',rest:null,sec:'1',from:'dxb',b1:'',g1:'',b2:'',g2:'',b3:'',ann:'0',dis:'',ifr:'',cur:null,utc:false,ulr:'0'}}
+var S=fresh(),touched=false,newPad=true,rot=0;
+// Max FDP in minutes for 1, 2, 3 sectors. Source: Diversion Planner, Sheet2.
+var BAND=[[360,[780,735,690]],[480,[840,795,750]],[780,[780,735,690]],[1080,[720,675,630]],[1320,[660,615,570]]];
+var REST={mid:[690,660,630],out:[780,735,690]};
+var REPORT={dxb:85,out:65},ANNEX={0:0,1:30,3:60,4:60};
+function p2(n){return(n<10?'0':'')+n}
+// All sums run in DXB local time, because the FDP table is in local time.
+// S.utc only changes what is shown and typed: off() is what to add to a shown time to get DXB time.
+function off(){return S.utc?DXB:0}
+function raw24(m){m=((m%1440)+1440)%1440;return p2(Math.floor(m/60))+':'+p2(m%60)}
+function hm(m){return raw24(m-off())}
+function hh(m){return Math.floor(m/60)+':'+p2(m%60)}
+function std(){return S.std.length===4?(+S.std.slice(0,2)*60+ +S.std.slice(2)+off())%1440:null}
+// b1 g1 b2 g2 b3: block and time on ground, typed right to left as h:mm
+var LEG=['b1','g1','b2','g2','b3'];
+function legs(){return LEG.slice(0,S.sec?S.sec*2-1:0)}
+function dur(k){var v=S[k];if(v.length<(k[0]==='b'?3:2))return null;var m=+v.slice(-2);return m>59||!+v?null:(+v.slice(0,-2))*60+m}
+function plan(){var t=std(),o=[];if(t==null)return o;legs().every(function(k){var d=dur(k);if(d==null)return false;o.push({k:k,a:t,b:t+=d});return true});return o}
+function val(k){return k==='std'?std():dur(k)}
+// Captain's discretion (S.dis) and in-flight rest (S.ifr) are set on the wheel only
+function ready(k){return val(k)!=null}
+// In-flight rest adds half its length to the FDP: 3:00 of rest = +1:30
+// Ultra Long Range: fixed max duty in place of the table. The wheel extends it to 22:00 in total.
+// Annex and in-flight rest add nothing on top of a ULR limit.
+var ULR={1:1080,2:1200},ULR_TOP=1320;
+function ulr(){return ULR[S.ulr]||0}
+// Any annex time comes off the 3:00 of discretion available.
+function disTop(){return ulr()?ULR_TOP-ulr():180-ANNEX[S.ann]}
+function restExt(){return ulr()?0:Math.floor((dur('ifr')||0)/2)}
+function added(k){return k==='ifr'?restExt():dur(k)||0}
+function extra(){return added('dis')+restExt()}
+function isNum(k){return k==='std'||LEG.indexOf(k)>=0}
+function stdOK(d){var s=(newPad?'':S.std)+d,l=s.length;return l===1?+d<=2:l===2?+s<=23:l===3?+d<=5:l===4}
+
+function result(){
+ var t=std(),r={};if(t==null)return r;r.std=t;
+ if(!S.from)return r;
+ r.rep=((t-REPORT[S.from])%1440+1440)%1440;
+ if(S.acc==null||!S.sec||(S.acc==='n'&&!S.rest&&!ulr()))return r;
+ var i=S.sec-1,max=null;
+ // The 22:00 row runs through midnight to 05:59.
+ if(ulr())max=ulr();
+ else if(S.acc==='y'){max=BAND[4][1][i];BAND.forEach(function(b){if(b[0]<=r.rep)max=b[1][i]})}else max=REST[S.rest][i];
+ r.max=max;r.add=ulr()?0:ANNEX[S.ann]+restExt();r.dis=dur('dis')||0;r.end=r.rep+max+r.add;r.end2=r.end+r.dis;
+ var pl=plan(),off=r.rep+REPORT[S.from]-t;r.legs=pl.filter(function(x){return x.k[0]==='b'}).map(function(x){return[x.a+off,x.b+off]});
+ if(pl.length&&pl.length===legs().length){r.eta=pl[pl.length-1].b+off;r.late=r.end-(r.eta-t-off);r.margin=r.end-r.eta;r.over=r.eta-r.end2}
+ return r}
+
+function zone0(){return S.utc?'UTC':'DXB'}
+function steps(){var L=[
+ {k:'std',q:'STD '+zone0(),done:S.std.length===4},
+ {k:'acc',q:'Acclimatised?',done:!!S.acc,a:S.acc==='y'?'Yes':S.acc==='n'?'No':''}];
+ L.push({k:'ulr',q:'Ultra Long Range',done:true,a:ulr()?'LRV S'+S.ulr+', '+hh(ulr()):'No'});
+ if(S.acc==='n'&&!ulr())L.push({k:'rest',q:'Rest before this duty',done:!!S.rest,a:S.rest==='mid'?'18 to 30 h':S.rest?'Up to 18, or 30 h and over':''});
+ L.push({k:'from',q:'Departing from',done:!!S.from,a:S.from==='dxb'?'DXB':S.from?'Outstation':''},
+ {k:'sec',q:'Sectors',done:!!S.sec,a:S.sec||''});
+ var pl=plan();legs().forEach(function(k,i){var one=S.sec==1,p=pl[i];L.push({k:k,sub:!one,q:one?'Block time':k[0]==='b'?'Sector '+k[1]+' block':'On ground',t:p?hm(p.a)+' to '+hm(p.b):'',done:dur(k)!=null})});
+ if(!ulr())L.push({k:'ann',q:'Annex',done:true,a:S.ann==='0'?'None':'Annex '+S.ann+', +'+hh(ANNEX[S.ann])});
+ return L}
+function next(){var u=steps().filter(function(s){return !s.done})[0];S.cur=u?u.k:null;newPad=true}
+function chips(k,o){return '<div class="ch">'+o.map(function(x){return '<button data-set="'+k+'" data-v="'+x[0]+'" aria-pressed="'+(String(S[k])===x[0])+'" class="'+(String(S[k])===x[0]?'on':'')+'">'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</button>'}).join('')+'</div>'}
+function pad(k){var h='<div class="kp">';'123456789'.split('').concat(['x','0','ok']).forEach(function(d){
+ if(d==='x')h+='<button class="w2" data-key="x"'+(S[k]?'':' disabled')+'>Delete</button>';
+ else if(d==='ok')h+='<button class="w2 go" data-key="ok"'+(ready(k)?'':' disabled')+'>Next</button>';
+ else h+='<button data-key="'+d+'"'+((k==='std'?stdOK(d):newPad||S[k].length<4)?'':' disabled')+'>'+d+'</button>'});return h+'</div>'}
+function body(k){
+ if(k==='std')return '<p class="nt">'+(S.utc?'UTC. The FDP table is still read in DXB local time.':'Local time the crew is acclimatised to. The airplane shows DXB time.')+'</p>'+pad(k);
+ if(k==='acc')return chips(k,[['y','Yes'],['n','No']]);
+ if(k==='ulr')return '<p class="nt">Sets the max duty. On the wheel you can extend it to '+hh(ULR_TOP)+' in total.</p>'+chips(k,[['0','No'],['1','LRV S1',hh(ULR[1])],['2','LRV S2',hh(ULR[2])]]);
+ if(k==='rest')return chips(k,[['mid','18 to 30 h'],['out','Up to 18 h, or 30 h and over']]);
+ if(k==='sec')return chips(k,[['1','1'],['2','2'],['3','3']]);
+ if(k==='from')return chips(k,[['dxb','DXB','Report 1:25 before'],['out','Outstation','Report 1:05 before']]);
+ if(k==='ann')return '<p class="nt">Annex time comes off the discretion available. Maximum discretion now '+hh(disTop())+'.</p>'+chips(k,[['0','None'],['1','Annex 1','+0:30'],['3','Annex 3','+1:00'],['4','Annex 4','+1:00']]);
+ return pad(k)}
+function num(k){if(k==='std'){var s=S.std+'____';s=s.slice(0,2)+':'+s.slice(2,4);return s.replace(/_/g,'<i>0</i>')}
+ var z=('0000'+S[k]).slice(-4),n=4-S[k].length,o='';for(var i=0;i<4;i++){if(i===2)o+=':';if(i===0&&n>0)continue;o+=i<n?'<i>0</i>':z[i]}return o}
+function draw(){
+ $('steps').innerHTML=steps().map(function(s){var o=s.k===S.cur,n=isNum(s.k);
+  return '<div style="--c:var(--fg)" class="st'+(s.sub?' sub':'')+(o?' open':s.done?' done':' wait')+'"><button class="hd" data-open="'+s.k+'" aria-expanded="'+o+'"><span class="q">'+s.q+(s.t&&!o?'<small>'+s.t+'</small>':'')+'</span><span class="a'+(n?' n':'')+'">'+(n?(o?num(s.k):!s.done?'<i>add</i>':s.k==='std'?hm(std()):dur(s.k)!=null?hh(dur(s.k)):'–'):s.a)+'</span></button>'+(o?'<div class="bd">'+body(s.k)+'</div>':'')+'</div>'}).join('');
+ dial();
+ var op=document.querySelector('.st.open');if(op&&touched&&!dragging)op.scrollIntoView({block:'nearest'})}
+
+// Phone view: larger type, only the times outside the wheel (the key below names them)
+var MQ=matchMedia('(max-width:520px)'),PH=false,VB;
+function view(){PH=MQ.matches;VB=PH?[-54,-40,548,522]:[-94,-62,628,564];$('dial').setAttribute('viewBox',VB.join(' '))}
+view();
+function P(m,r){var a=(m-rot)/1440*2*Math.PI;return[220+r*Math.sin(a),220-r*Math.cos(a)]}
+function arc(a,b,r,w,c){if(b-a<=0)return'';b=Math.min(b,a+1439);var p=P(a,r),q=P(b,r);return '<path d="M'+p+' A'+r+' '+r+' 0 '+(b-a>720?1:0)+' 1 '+q+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'}
+function tx(x,y,s,t,o){return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" '+(o||'')+'>'+t+'</text>'}
+function mark(m,r1,r2,c,w){var p=P(m,r1),q=P(m,r2);return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+c+'" stroke-width="'+(w||2)+'"/>'}
+// Inner rings use the same hour scale as the wheel: 1 h here is 1 h outside.
+// Each starts where the FDP ends without it. top = maximum minutes added to the FDP.
+var RING={dis:{get top(){return disTop()},r:130,c:'var(--dis)',t:'DISCRETION'},ifr:{top:300,r:96,c:'var(--rest)',t:'IN-FLIGHT REST'}};
+function inner(k,from){var g=RING[k],v=Math.min(added(k),g.top),h='<circle cx="220" cy="220" r="'+g.r+'" fill="none" stroke="url(#gi)" stroke-width="31"/>',R=g.r-5,q,i;
+ h+='<path id="tp-'+k+'" d="M'+(220-R)+' 220 A'+R+' '+R+' 0 0 1 '+(220+R)+' 220" fill="none"/><text class="s" font-size="'+(PH?15:12)+'" letter-spacing=".5" style="fill:var(--fg)"><textPath href="#tp-'+k+'" startOffset="50%">'+g.t+' <tspan font-weight="700" font-size="'+(PH?17:14)+'">'+(k==='ifr'&&ulr()?'n/a':(k==='dis'&&dur(k)?'+':'')+hh(dur(k)||0))+'</tspan></textPath></text>';
+ if(from==null||k==='ifr'&&ulr())return h;
+ h+='<g opacity="'+(k==='ifr'?.25:.28)+'">'+arc(from,from+g.top,g.r,31,g.c)+'</g>'+arc(from,from+v,g.r,31,g.c);
+ for(i=60;i<=g.top;i+=60)h+=mark(from+i,g.r+15,g.r+6,'var(--fg)',1.5);
+ q=P(from+v,g.r);
+ return h+mark(from+v,g.r-15,g.r+15,'var(--fg)',3)+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(PH?14:11)+'" fill="var(--fg)" stroke="#000" stroke-width="2"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="4.5" fill="'+g.c+'"/>'}
+// Max FDP dial: full circle = max FDP plus discretion; fill = report to final ETA
+function gauge(r){var h='<circle cx="60" cy="60" r="49" fill="none" stroke="#1a1e28" stroke-width="12"/>',i;
+ function g(a,b,c,o,w){if(b<=a)return'';var T=r.max+r.add+r.dis,f=function(v){var t=Math.min(v/T,.9999)*2*Math.PI;return(60+49*Math.sin(t)).toFixed(2)+' '+(60-49*Math.cos(t)).toFixed(2)};return '<path d="M'+f(a)+' A49 49 0 '+((b-a)/T>.5?1:0)+' 1 '+f(b)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'"/>'}
+ if(r.max){var M=r.max+r.add,T=M+r.dis,u=r.eta!=null?r.eta-r.rep:0;
+  h+=g(0,M,'var(--fdp)',.3,12)+g(M,T,'var(--dis)',.35,12);
+  if(r.over>0)h+=g(0,T,'var(--bad)',1,12);else h+=g(0,Math.min(u,M),'var(--fdp)',1,12)+g(M,u,'var(--dis)',1,12);
+  for(i=0;i<T;i+=60){var t=i/T*2*Math.PI,x=Math.sin(t),y=-Math.cos(t);h+='<line x1="'+(60+x*55)+'" y1="'+(60+y*55)+'" x2="'+(60+x*51)+'" y2="'+(60+y*51)+'" stroke="#000" stroke-width="1.5"/>'}
+  h+=tx(60,PH?45:47,PH?12.5:10.5,'Max FDP','class="s"')+tx(60,68,PH?22:20,hh(M),'style="fill:var(--fdp)" font-weight="700"')+(r.dis?tx(60,PH?86:83,PH?14.5:11.5,'+'+hh(r.dis),'style="fill:var(--dis)" font-weight="700"'):u?tx(60,PH?84:83,PH?12:10.5,'used '+hh(u),'class="s"'):'')}
+ else h+=tx(60,64,11,'Max FDP','class="s"');
+ $('gauge').innerHTML=h;$('gauge').setAttribute('aria-label',r.max?'Max FDP '+hh(r.max+r.add)+(r.dis?', plus discretion '+hh(r.dis):'')+(r.eta!=null?', used '+hh(r.eta-r.rep):''):'Max FDP')}
+var PLANE_H=.235,PLANE='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgNzAuNSI+PHBhdGggZD0iTTggNCBMMjYgNCBMNjIgMzcgTDI2OCAzNyBRMjkwIDM5IDI5OSA1MCBRMjkyIDU5IDI2MiA2MSBMNzAgNjEgUTM2IDU4IDE0IDQ4IEwyIDQ2IEwyIDQzIEwyMiA0MiBaIiBmaWxsPSIjZjJmNGY4Ii8+PHBhdGggZD0iTTggNCBMMjYgNCBMNDggMjQgTDE4IDI2IFoiIGZpbGw9IiNhYWIyYzEiLz48cGF0aCBkPSJNMTEyIDQwIEwxMjIgNDAgTDE4NiA1NiBMMTg2IDYxIEwxNjAgNjAgWiIgZmlsbD0iIzhiOTNhMyIvPjxyZWN0IHg9IjE3MiIgeT0iNTUiIHdpZHRoPSIzMCIgaGVpZ2h0PSIxNCIgcng9IjYiIGZpbGw9IiNjZmQ1ZGYiIHN0cm9rZT0iIzZkNzY4NyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNNzYgNDYgSDI2MiIgc3Ryb2tlPSIjNGE1MTYwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzLjQiLz48cGF0aCBkPSJNMjc0IDQ0IEwyODQgNDUgTDI4OCA0OCBMMjc2IDQ4IFoiIGZpbGw9IiMyYTJmM2EiLz48L3N2Zz4=';
+function dial(){
+ var r=result(),h='',i,p,F='style="fill:var(--fg)" font-weight="700"';if(r.std!=null)rot=r.std;
+ // hour wheel
+ h+='<defs><radialGradient id="gw" gradientUnits="userSpaceOnUse" cx="220" cy="220" r="208"><stop offset=".83" stop-color="#0d1016"/><stop offset=".9" stop-color="#232936"/><stop offset="1" stop-color="#12151c"/></radialGradient><radialGradient id="gi" gradientUnits="userSpaceOnUse" cx="220" cy="220" r="146"><stop offset=".55" stop-color="#1a1e28"/><stop offset=".76" stop-color="#0e1117"/><stop offset=".78" stop-color="#1c212c"/><stop offset="1" stop-color="#10131a"/></radialGradient><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b94a6"/><stop offset=".5" stop-color="#2b313d"/><stop offset="1" stop-color="#6c7486"/></linearGradient></defs>';
+ h+='<circle cx="220" cy="220" r="190" fill="none" stroke="url(#gw)" stroke-width="36"/><circle cx="220" cy="220" r="208.5" fill="none" stroke="url(#gr)" stroke-width="2.5"/>';
+ var refs=[];if(r.late!=null&&r.over<=0){if(r.margin>=0)refs.push(r.late);if(r.dis)refs.push(r.late+r.dis)}if(r.max)refs.push(r.end2);if(r.eta!=null)refs.push(r.eta);
+ var nowD=dxb();
+ function near(m){return refs.some(function(x){var d=((x-m)%1440+1440)%1440;return Math.min(d,1440-d)<26})}
+ for(i=0;i<96;i++)if(i%4)h+=mark(i*15,202,206,'#6d7687',1);
+ for(i=0;i<24;i++){h+=mark(i*60+off(),i%2?196:199,206,'var(--fg)',i%6?1.5:3);if(i%2===0){p=P(i*60+off(),186);if(!near(i*60+off()))h+=tx(p[0],p[1]+(PH?7:5.5),PH?20:16,p2(i),i%6?'style="fill:#b9c1cf"':F)}}
+ // duty band and sectors
+ h+='<circle cx="220" cy="220" r="163" fill="none" stroke="var(--line)" stroke-width="15"/>';
+ if(r.max){h+=arc(r.rep,r.end,163,15,'var(--fdp)')+arc(r.end,r.end2,163,15,'var(--dis)');
+  r.legs.forEach(function(g){h+=arc(g[0],g[1],151,5,r.over>0?'var(--bad)':'var(--blk)')})}
+ if(r.rep!=null)h+=mark(r.rep,149,173,'var(--fg)',2);
+ // latest ETD, dashed, with its time outside the dial
+ function ref(m,c){return mark(m,149,222,'#000',7)+mark(m,149,206,c,3).replace('/>',' stroke-dasharray="7 4"/>')+mark(m,206,222,c,4)}
+ function lab(m){var g=((nowD-m)%1440+1440)%1440,R=Math.min(g,1440-g)<78?(PH?243:247):227,q=P(m,R),sx=(q[0]-220)/R, // further out where the airplane is
+  an=q[1]<220&&q[0]>=219||sx>.25?'start':sx<-.25?'end':'middle',y=q[1]+(q[1]-220)/R*(PH?7:14),w=PH?50:68;return{x:q[0],y:y,an:an,l:an==='start'?q[0]:an==='end'?q[0]-w:q[0]-w/2,w:w}}
+ function cxOf(o){var w=PH?25:o.hw||29;return o.an==='start'?o.x+w:o.an==='end'?o.x-w:o.x}
+ function put(o,t,m,c,sm){ // name and time centred on each other
+  var x=cxOf(o);if(PH){h+=tx(x,o.y+6,sm?17:18.5,hm(m),'style="fill:'+c+'" font-weight="700"');return}
+  h+=tx(x,o.y-2,sm?9.5:11.5,t,'class="s" style="fill:'+(c==='var(--fg)'?'var(--mut)':c)+'"')+tx(x,o.y+(sm?10.5:14),sm?13:16,hm(m),'style="fill:'+c+'" font-weight="700"')}
+ function lead(m,o,X,c){if(X-o.x>3||c==='var(--dis)'&&Math.abs(lab(m).y-o.y)>3)h+='<path d="M'+P(m,222)+' L'+(X-5)+' '+(o.y-1)+'" fill="none" stroke="'+c+'" stroke-width="1" opacity=".65"/>';o.x=X}
+ var used=[];
+ if(r.late!=null&&r.over<=0){var l1=r.margin>=0?lab(r.late):null,at=r.late+r.dis,l3=r.dis?lab(at):null;
+  // keep the two labels apart, and in one column when both are on the right
+  if(l1&&l3){while(Math.abs(l3.y-l1.y)<(PH?20:31)&&(l1.an==='start'&&l3.an==='start'||l3.l<l1.l+l1.w+6&&l1.l<l3.l+l3.w+6))l3=lab(at+=4);
+   if(l3.an==='start'&&l1.an==='start'&&Math.abs(l1.x-l3.x)<90){var X=Math.max(l1.x,l3.x);lead(r.late,l1,X,'var(--fg)');lead(r.late+r.dis,l3,X,'var(--dis)')}}
+  used=[l1,l3].filter(Boolean);
+  if(l3){h+=ref(r.late+r.dis,'var(--dis)');put(l3,'Latest ETD',r.late+r.dis,'var(--dis)',1)}
+  if(l1){h+=ref(r.late,'var(--fg)');put(l1,'Latest ETD',r.late,'var(--fg)')}}
+ // max duty, red, and max duty with discretion, orange; labels move clockwise until clear
+ function limit(m,t,c,hw){if(PH)hw=25;var at=m,o=lab(at);o.hw=hw;
+  while(at<m+400&&used.some(function(u){return Math.abs(u.y-o.y)<(PH?20:27)&&Math.abs(cxOf(u)-cxOf(o))<(u.hw||29)+hw+3})){o=lab(at+=4);o.hw=hw}
+  h+=ref(m,c);if(at!==m)h+='<path d="M'+P(m,222)+' L'+P(at,225)+'" stroke="'+c+'" stroke-width="1" opacity=".65"/>';
+  put(o,t,m,c,1);used.push(o)}
+ if(r.eta!=null)limit(r.eta,'ETA',r.over>0?'var(--bad)':'#aab2c1',20); // same grey as the sector line it ends
+ if(r.max)limit(r.end2,'Max duty',r.dis?'var(--dis)':'var(--max)',24); // one line: orange once discretion is used
+ // the airplane flies round the outside of the wheel at the present time; it turns over in the lower half to stay upright
+ (function(){var m=dxb(),t=((m-rot)%1440+1440)%1440,q=P(m,228),low=t>360&&t<1080,w=75,hh2=w*PLANE_H;
+  h+=mark(m,196,214,'#000',5)+mark(m,197,213,'var(--fg)',2.5)+'<g transform="translate('+q+') rotate('+t/4+')'+(low?' scale(1,-1)':'')+'"><image href="'+PLANE+'" x="'+(-w/2)+'" y="'+(-hh2/2)+'" width="'+w+'" height="'+hh2+'"/></g>'})();
+ h+='<path d="M220 29 L208 6 Q220 1 232 6 Z" fill="var(--fg)" stroke="#000" stroke-width="2"/><line x1="220" y1="47" x2="220" y2="71" stroke="var(--fg)" stroke-width="3"/>';
+ h+=inner('dis',r.max?r.end:null)+inner('ifr',r.max?r.end-restExt():null);
+ if(r.max){var y=r.dis?-10:6;
+  h+=tx(220,(PH?194:196)+y,PH?14.5:12,'FDP ends '+zone0(),'class="s"')+tx(220,232+y,39,hm(r.end),'style="fill:var(--fdp)" font-weight="700"');
+  if(r.dis)h+=tx(220,242,PH?13:11,'With discretion','class="s"')+tx(220,PH?266:264,PH?24:21,hm(r.end2),'style="fill:var(--dis)" font-weight="700"')}
+ else h+=tx(220,225,13,r.std==null?'Enter STD':'Answer all','class="s"');
+ gauge(r);
+ var late=r.late!=null&&r.margin>=0?hm(r.late):'--:--';
+ $('dial').innerHTML=h;$('std').textContent=r.std!=null?hm(r.std):'--:--';$('stdz').textContent='STD '+zone0();$('clk').classList.toggle('u',S.utc);$('clk').setAttribute('aria-label','Times shown in '+zone0()+'. Tap to show '+(S.utc?'DXB':'UTC'));$('lat').textContent=late;
+ $('info').innerHTML=r.max?'<span>Report</span><b>'+hm(r.rep)+'</b>':'';
+ var l2=r.dis&&r.late!=null&&r.over<=0;$('ltd').hidden=!l2;if(l2)$('lat2').textContent=hm(r.late+r.dis);
+ $('mini').innerHTML='<span>FDP ends '+zone0()+'<b style="color:#5b93f0">'+(r.max?hm(r.end):'--:--')+'</b></span>'+(r.dis?'<span>With discretion<b style="color:var(--dis)">'+hm(r.end2)+'</b></span>':'')+'<span>ETA<b>'+(r.eta!=null?hm(r.eta):'--:--')+'</b></span><span>Latest ETD<b>'+late+'</b></span>';
+ var dd='--:--',row=function(n,a,b,c){return '<tr><td>'+n+'</td><td'+(c?' style="color:'+c+'"':'')+'>'+a+'</td>'+(r.dis?'<td class="d">'+(b||'')+'</td>':'')+'</tr>'};
+ $('key').innerHTML=r.max?row('Report',hm(r.rep))+row('Latest ETD',late,l2?hm(r.late+r.dis):dd)+row('ETA',r.eta!=null?hm(r.eta):dd,'','#aab2c1')+row('Max duty',hm(r.end),r.dis?hm(r.end2):'',r.dis?'':'var(--max)'):'';
+ $('adD').textContent=hh(dur('dis')||0);$('adR').textContent=ulr()?'n/a':hh(dur('ifr')||0);
+ document.querySelectorAll('[data-adj]').forEach(function(b){var k=b.dataset.adj,v=added(k);b.disabled=k==='ifr'&&!!ulr()||(b.dataset.s<0?v<=0:v>=RING[k].top)});
+ $('dial').setAttribute('aria-valuenow',rot);
+ $('dial').setAttribute('aria-valuetext','STD '+hm(rot)+' '+zone0()+'. FDP ends '+(r.max?hm(r.end)+(r.dis?', with discretion '+hm(r.end2):''):'not set')+'. Latest ETD '+late+'.');
+ var m=$('msg');m.className='';
+ if(r.late!=null){var e=(S.sec>1?'Final ETA ':'ETA ')+hm(r.eta);
+  if(r.over>0){m.className='bad';m.textContent=e+', over the limit by '+hh(r.over)+(r.dis?' even with discretion.':'.')}
+  else if(r.margin<0){m.className='dis';m.textContent=e+', needs '+hh(-r.margin)+' of discretion.'}
+  else m.textContent=e+', '+hh(r.margin)+' before the FDP ends.'}
+ else m.textContent=r.max?S.sec>1?'Add block and ground times to get the latest ETD.':'Turn the wheel to change STD. Enter block time for the latest ETD.':''}
+
+function key(d){var k=S.cur;if(!isNum(k))return;
+ if(d==='x'){S[k]=S[k].slice(0,-1);newPad=false}
+ else if(d==='ok'){if(ready(k))next()}
+ else if(k==='std'){if(!stdOK(d))return;S.std=(newPad?'':S.std)+d;newPad=false;if(S.std.length===4)next()}
+ else{if(newPad){S[k]='';newPad=false}if(S[k].length<4&&(S[k]||d!=='0'))S[k]+=d}
+ draw()}
+$('steps').addEventListener('click',function(e){touched=true;var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+ if(d.key)return key(d.key);
+ if(d.open){if(S.cur===d.open)next();else{S.cur=d.open}newPad=true}
+ else if(d.set){S[d.set]=d.v;if((dur('dis')||0)>disTop())setRing('dis',disTop());next()}
+ draw()});
+document.addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('x');else if(e.key==='Enter'&&e.target===document.body)key('ok')});
+// Turning the wheel: the hour ring follows the finger, in 5-minute steps
+var dragging=false,zone='std',last=0,raw=0,D=$('dial');
+function setStd(m){m=((Math.round(m)%1440)+1440)%1440;var v=hm(m).replace(':','');if(v===S.std)return;S.std=v;if(S.cur==='std')newPad=true;draw()}
+function setRing(k,m){m=Math.max(0,Math.min(RING[k].top,Math.round(m)));if(k==='ifr')m*=2;var v=m?(m>=60?Math.floor(m/60):'')+p2(m%60):'';if(v===S[k])return;S[k]=v;if(S.cur===k)newPad=true;draw()}
+function ang(e){var b=D.getBoundingClientRect(),k=VB[2]/b.width,x=(e.clientX-b.left)*k-220+VB[0],y=(e.clientY-b.top)*k-220+VB[1];return{a:Math.atan2(x,-y)*180/Math.PI,r:Math.sqrt(x*x+y*y)}}
+D.addEventListener('pointerdown',function(e){var p=ang(e);if(p.r>235||p.r<79)return;zone=p.r>=150?'std':p.r>=113?'dis':'ifr';if(zone==='ifr'&&ulr())return;e.preventDefault();D.focus({preventScroll:true});dragging=true;last=p.a;raw=zone==='std'?rot:Math.min(added(zone),RING[zone].top);D.classList.add('drag');try{D.setPointerCapture(e.pointerId)}catch(x){}});
+D.addEventListener('pointermove',function(e){if(!dragging)return;var p=ang(e),d=p.a-last;if(p.r<25)return;if(d>180)d-=360;if(d<-180)d+=360;last=p.a;if(zone==='std'){raw-=d*4;setStd(Math.round(raw/5)*5)}else{raw=Math.max(-10,Math.min(RING[zone].top+10,raw+d*4));setRing(zone,Math.round(raw/5)*5)}});
+function drop(){dragging=false;D.classList.remove('drag')}
+D.addEventListener('pointerup',drop);D.addEventListener('pointercancel',drop);
+D.addEventListener('keydown',function(e){var k={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5,PageUp:60,PageDown:-60}[e.key];if(k){e.preventDefault();setStd(rot+k)}});
+document.querySelector('.dep').addEventListener('click',function(e){var b=e.target.closest('[data-min]');if(b)setStd(rot+ +b.dataset.min)});
+// Narrow screens: the wheel and the data are two sides of one card
+var W=document.querySelector('.w'),turning=false;
+function flip(){if(turning)return;var a=W.classList.contains('flip')?document.querySelector('main'):$('res'),b=a===$('res')?document.querySelector('main'):$('res');
+ function swap(){W.classList.toggle('flip');S.flip=W.classList.contains('flip');scrollTo(0,0)}
+ if(!a.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return swap();
+ turning=true;a.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],{duration:190,easing:'ease-in'}).onfinish=function(){swap();b.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0)'}],{duration:230,easing:'ease-out'}).onfinish=function(){turning=false}}}
+document.addEventListener('click',function(e){if(e.target.closest('[data-flip]'))flip()});
+D.addEventListener('click',function(e){if(ang(e).r<76&&matchMedia('(max-width:900px)').matches)flip()});
+// live clock; the airplane moves once a minute
+var lastMin=-1;
+function tick(){var m=utc();$('utc').textContent=raw24(m);$('dxb').textContent=raw24(dxb());if(m!==lastMin&&!dragging){lastMin=m;dial()}}
+document.addEventListener('visibilitychange',tick);
+// phone steppers: 5 minutes on the wheel per step, hold to repeat
+var rep=0;
+function stop(){clearTimeout(rep);rep=0}
+document.querySelectorAll('[data-adj]').forEach(function(b){
+ var k=b.dataset.adj,s=+b.dataset.s;function step(){setRing(k,(Math.round(added(k)/5)+s)*5)}
+ b.addEventListener('pointerdown',function(e){e.preventDefault();stop();step();(function again(ms){rep=setTimeout(function(){step();if(b.disabled)stop();else again(85)},ms)})(420)});
+ ['pointerup','pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,stop)});
+ b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();step()}})});
+MQ.addEventListener('change',function(){view();draw()});
+function toggleUtc(){var t=std();S.utc=!S.utc;if(t!=null)S.std=hm(t).replace(':','');else S.std='';if(S.cur==='std')newPad=true;draw()}
+$('clk').onclick=$('stdb').onclick=toggleUtc;
+$('clr').onclick=function(){var f=S.flip,u=S.utc;S=fresh();S.flip=f;if(u)toggleUtc();draw()};
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return S});
+function start(d){if(d&&'std' in d){S=Object.assign(fresh(),d);if(d.blk&&!S.b1)S.b1=d.blk;if(typeof S.dis!=='string')S.dis='';if(S.cur==='blk')S.cur='b1';if(/^(ext|dis|ifr)$/.test(S.cur))S.cur=null;if((dur('dis')||0)>disTop())S.dis='';if(S.std.length!==4){S.std=now5();S.utc=false}W.classList.toggle('flip',!!S.flip)}draw()}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+tick();setInterval(tick,1000);
+})();
+</script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
+</body></html>
