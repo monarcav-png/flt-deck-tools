@@ -88,28 +88,38 @@ h1{font-size:18px;margin:0}
 #key,.adj{display:none}
 @media (max-width:900px) and (max-height:500px){#dial{max-width:calc((100vh - 16px)*1.1)!important}}
 @media (max-width:520px){
- body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-bottom,0px))}
- #dial{overflow:visible;width:calc(100% + 24px);max-width:none;margin:-8px -12px 0}
- .clk{margin-bottom:4px}.clk b{font-size:18px}
- .dep{gap:26px}.dep b{font-size:44px}.dep button:not(#stdb){width:52px;height:52px;font-size:17px}
+ /* everything fits the screen: the wheel takes whatever height is left */
+ body{--pt:max(8px,env(safe-area-inset-top,0px));--pb:max(8px,env(safe-area-inset-bottom,0px));min-height:0;padding:var(--pt) max(12px,env(safe-area-inset-right,0px)) var(--pb) max(12px,env(safe-area-inset-left,0px))}
+ #res,main{height:calc(100vh - var(--pt) - var(--pb));height:calc(100dvh - var(--pt) - var(--pb));display:flex;flex-direction:column;gap:6px}
+ #res>*,main>*{flex:none}
+ #dial{flex:1 1 0;min-height:200px;overflow:visible;width:calc(100% + 24px);max-width:none;margin:0 -12px}
+ .clk{position:relative;margin:0 auto;padding:2px;font-size:11px}.clk span{min-height:23px;padding:0 10px;gap:4px}.clk b{font-size:13.5px;margin-left:1px}.clk::after{content:'';position:absolute;inset:-8px -14px -6px}
+ .dep{gap:26px;margin:0}.dep span{font-size:12.5px;line-height:1.1}.dep b{font-size:40px;line-height:1}.dep button:not(#stdb){width:46px;height:46px;font-size:16px}
  #info,.sum .lt{display:none}
- .sum{grid-template-columns:92px minmax(0,1fr);gap:4px 18px;margin-top:10px;align-items:center}
- #key{display:block;width:100%;border-collapse:collapse;display:table}
- #key td{padding:5px 0;font-size:16px;color:var(--mut);white-space:nowrap}
- #key td+td{text-align:right;font-weight:700;font-size:19px;color:var(--fg);padding-left:10px}
+ .sum{grid-template-columns:clamp(70px,11.5vh,100px) minmax(0,1fr);gap:0 16px;margin:0;width:100%;max-width:none;align-items:center}
+ #gauge{grid-row:1/3}
+ #key{display:table;width:100%;border-collapse:collapse}
+ #key td{padding:1px 0;font-size:15px;color:var(--mut);white-space:nowrap}
+ #key td+td{text-align:right;font-weight:700;font-size:18px;color:var(--fg);padding-left:10px}
  #key td.d{color:var(--dis)}
- #res #msg{margin:0;grid-column:1/-1;max-width:none;font-size:15px;text-align:center}
- .adj{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+ #res #msg{margin:0;grid-column:2;max-width:none;min-height:0;font-size:13.5px;line-height:1.25}
+ .adj{display:grid;grid-template-columns:1fr 1fr;gap:10px}
  .adj>div{display:flex;align-items:center;justify-content:space-between;background:#0d1016;border:1px solid #2f3542;border-radius:19px;padding:2px}
  .adj button{position:relative;width:32px;height:32px;flex:none;border-radius:50%;border:0;padding:0;background:#262c39;font-size:18px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
- .adj button::after{content:'';position:absolute;inset:-7px -12px}
+ .adj button::after{content:'';position:absolute;inset:-5px -12px}
  .adj button:disabled{opacity:.35}
  .adj span{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--mut);white-space:nowrap}
  .adj b{font-size:15px;color:var(--fg)}
  @media (max-width:379px){.adj span{flex-direction:column;align-items:center;gap:0;line-height:1.1}}
- .hd{min-height:52px}.hd .q{font-size:17px}.hd small{font-size:14px}.hd .n{font-size:21px}.nt{font-size:14.5px}
- .kp button{min-height:54px;font-size:24px}.kp button.w2{font-size:16px}
- button.fl{margin-top:10px;min-height:48px}
+ button.fl,main>button.fl{margin:0;min-height:44px;position:static;box-shadow:none}
+ header{min-height:34px;margin:0}#clr{min-height:34px}
+ #mini{padding:0 0 4px}#mini b{font-size:18px;line-height:1.2}
+ #steps{flex:1 1 0;min-height:0;overflow-y:auto}
+ #steps.legs .st:not(.sub):not([data-k=sec]),#steps.main .sub,#steps.num .nt,#steps.num [data-k=ann],#steps.num [data-k=ulr]{display:none}
+ .hd{min-height:40px}.hd .q{font-size:16px}.hd small{font-size:13.5px}.hd .n{font-size:19px}
+ .st.sub .hd{min-height:38px;padding-left:16px}.st.open .n{font-size:28px;line-height:44px}.st.sub.open .n{line-height:42px}
+ .bd{padding:0 0 8px}.nt{font-size:13px;margin:0 0 6px;line-height:1.3}
+ .ch button{min-height:52px}.kp{gap:5px}.kp button{min-height:44px;font-size:21px}.kp button.w2{font-size:15px}
 }
 @media (min-width:901px){#res{position:sticky;top:18px}}
 #dial{display:block;width:100%;max-width:620px;margin:0 auto}
@@ -219,14 +229,15 @@ function body(k){
 function num(k){if(k==='std'){var s=S.std+'____';s=s.slice(0,2)+':'+s.slice(2,4);return s.replace(/_/g,'<i>0</i>')}
  var z=('0000'+S[k]).slice(-4),n=4-S[k].length,o='';for(var i=0;i<4;i++){if(i===2)o+=':';if(i===0&&n>0)continue;o+=i<n?'<i>0</i>':z[i]}return o}
 function draw(){
+ $('steps').className=/^[bg]\d$/.test(S.cur||'')&&S.sec>1?'legs':S.cur?'main'+(isNum(S.cur)?' num':''):'';
  $('steps').innerHTML=steps().map(function(s){var o=s.k===S.cur,n=isNum(s.k);
-  return '<div style="--c:var(--fg)" class="st'+(s.sub?' sub':'')+(o?' open':s.done?' done':' wait')+'"><button class="hd" data-open="'+s.k+'" aria-expanded="'+o+'"><span class="q">'+s.q+(s.t&&!o?'<small>'+s.t+'</small>':'')+'</span><span class="a'+(n?' n':'')+'">'+(n?(o?num(s.k):!s.done?'<i>add</i>':s.k==='std'?hm(std()):dur(s.k)!=null?hh(dur(s.k)):'–'):s.a)+'</span></button>'+(o?'<div class="bd">'+body(s.k)+'</div>':'')+'</div>'}).join('');
+  return '<div style="--c:var(--fg)" data-k="'+s.k+'" class="st'+(s.sub?' sub':'')+(o?' open':s.done?' done':' wait')+'"><button class="hd" data-open="'+s.k+'" aria-expanded="'+o+'"><span class="q">'+s.q+(s.t&&!o?'<small>'+s.t+'</small>':'')+'</span><span class="a'+(n?' n':'')+'">'+(n?(o?num(s.k):!s.done?'<i>add</i>':s.k==='std'?hm(std()):dur(s.k)!=null?hh(dur(s.k)):'–'):s.a)+'</span></button>'+(o?'<div class="bd">'+body(s.k)+'</div>':'')+'</div>'}).join('');
  dial();
  var op=document.querySelector('.st.open');if(op&&touched&&!dragging)op.scrollIntoView({block:'nearest'})}
 
 // Phone view: the wheel fills the width; the named times sit in the four corners around it
 var MQ=matchMedia('(max-width:520px)'),PH=false,VB;
-function view(){PH=MQ.matches;VB=PH?[-18,-40,476,522]:[-94,-62,628,564];$('dial').setAttribute('viewBox',VB.join(' '))}
+function view(){PH=MQ.matches;VB=PH?[-18,-13,476,466]:[-94,-62,628,564];$('dial').setAttribute('viewBox',VB.join(' '))}
 view();
 function P(m,r){var a=(m-rot)/1440*2*Math.PI;return[220+r*Math.sin(a),220-r*Math.cos(a)]}
 function arc(a,b,r,w,c){if(b-a<=0)return'';b=Math.min(b,a+1439);var p=P(a,r),q=P(b,r);return '<path d="M'+p+' A'+r+' '+r+' 0 '+(b-a>720?1:0)+' 1 '+q+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'}
@@ -362,7 +373,7 @@ document.addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey)return;i
 var dragging=false,zone='std',last=0,raw=0,D=$('dial');
 function setStd(m){m=((Math.round(m)%1440)+1440)%1440;var v=hm(m).replace(':','');if(v===S.std)return;S.std=v;if(S.cur==='std')newPad=true;draw()}
 function setRing(k,m){m=Math.max(0,Math.min(RING[k].top,Math.round(m)));if(k==='ifr')m*=2;var v=m?(m>=60?Math.floor(m/60):'')+p2(m%60):'';if(v===S[k])return;S[k]=v;if(S.cur===k)newPad=true;draw()}
-function ang(e){var b=D.getBoundingClientRect(),k=VB[2]/b.width,x=(e.clientX-b.left)*k-220+VB[0],y=(e.clientY-b.top)*k-220+VB[1];return{a:Math.atan2(x,-y)*180/Math.PI,r:Math.sqrt(x*x+y*y)}}
+function ang(e){var b=D.getBoundingClientRect(),k=1/Math.min(b.width/VB[2],b.height/VB[3]),x=(e.clientX-b.left-b.width/2)*k+VB[0]+VB[2]/2-220,y=(e.clientY-b.top-b.height/2)*k+VB[1]+VB[3]/2-220;return{a:Math.atan2(x,-y)*180/Math.PI,r:Math.sqrt(x*x+y*y)}}
 D.addEventListener('pointerdown',function(e){var p=ang(e);if(p.r>235||p.r<79)return;zone=p.r>=150?'std':p.r>=113?'dis':'ifr';if(zone==='ifr'&&ulr())return;e.preventDefault();D.focus({preventScroll:true});dragging=true;last=p.a;raw=zone==='std'?rot:Math.min(added(zone),RING[zone].top);D.classList.add('drag');try{D.setPointerCapture(e.pointerId)}catch(x){}});
 D.addEventListener('pointermove',function(e){if(!dragging)return;var p=ang(e),d=p.a-last;if(p.r<25)return;if(d>180)d-=360;if(d<-180)d+=360;last=p.a;if(zone==='std'){raw-=d*4;setStd(Math.round(raw/5)*5)}else{raw=Math.max(-10,Math.min(RING[zone].top+10,raw+d*4));setRing(zone,Math.round(raw/5)*5)}});
 function drop(){dragging=false;D.classList.remove('drag')}
