@@ -89,25 +89,27 @@ h1{font-size:18px;margin:0}
 @media (max-width:900px) and (max-height:500px){#dial{max-width:calc((100vh - 16px)*1.1)!important}}
 @media (max-width:520px){
  body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-bottom,0px))}
- #dial{overflow:visible}
+ #dial{overflow:visible;width:calc(100% + 24px);max-width:none;margin:-8px -12px 0}
  .clk{margin-bottom:4px}.clk b{font-size:18px}
  .dep{gap:26px}.dep b{font-size:44px}.dep button:not(#stdb){width:52px;height:52px;font-size:17px}
  #info,.sum .lt{display:none}
- .sum{grid-template-columns:112px minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+ .sum{grid-template-columns:92px minmax(0,1fr);gap:4px 18px;margin-top:10px;align-items:center}
  #key{display:block;width:100%;border-collapse:collapse;display:table}
- #key td{padding:3px 0;font-size:16px;color:var(--mut);white-space:nowrap}
+ #key td{padding:5px 0;font-size:16px;color:var(--mut);white-space:nowrap}
  #key td+td{text-align:right;font-weight:700;font-size:19px;color:var(--fg);padding-left:10px}
  #key td.d{color:var(--dis)}
  #res #msg{margin:0;grid-column:1/-1;max-width:none;font-size:15px;text-align:center}
- .adj{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
- .adj>div{display:flex;align-items:center;justify-content:space-between;background:#0d1016;border:1px solid #2f3542;border-radius:27px;padding:3px}
- .adj button{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:#262c39;font-size:23px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .adj{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+ .adj>div{display:flex;align-items:center;justify-content:space-between;background:#0d1016;border:1px solid #2f3542;border-radius:19px;padding:2px}
+ .adj button{position:relative;width:32px;height:32px;flex:none;border-radius:50%;border:0;padding:0;background:#262c39;font-size:18px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .adj button::after{content:'';position:absolute;inset:-7px -12px}
  .adj button:disabled{opacity:.35}
- .adj span{text-align:center;font-size:12px;line-height:1.2;color:var(--mut);white-space:nowrap}
- .adj b{display:block;font-size:19px;color:var(--fg)}
+ .adj span{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--mut);white-space:nowrap}
+ .adj b{font-size:15px;color:var(--fg)}
+ @media (max-width:379px){.adj span{flex-direction:column;align-items:center;gap:0;line-height:1.1}}
  .hd{min-height:52px}.hd .q{font-size:17px}.hd small{font-size:14px}.hd .n{font-size:21px}.nt{font-size:14.5px}
  .kp button{min-height:54px;font-size:24px}.kp button.w2{font-size:16px}
- button.fl{margin-top:14px}
+ button.fl{margin-top:10px;min-height:48px}
 }
 @media (min-width:901px){#res{position:sticky;top:18px}}
 #dial{display:block;width:100%;max-width:620px;margin:0 auto}
@@ -222,9 +224,9 @@ function draw(){
  dial();
  var op=document.querySelector('.st.open');if(op&&touched&&!dragging)op.scrollIntoView({block:'nearest'})}
 
-// Phone view: larger type, only the times outside the wheel (the key below names them)
+// Phone view: the wheel fills the width; the named times sit in the four corners around it
 var MQ=matchMedia('(max-width:520px)'),PH=false,VB;
-function view(){PH=MQ.matches;VB=PH?[-54,-40,548,522]:[-94,-62,628,564];$('dial').setAttribute('viewBox',VB.join(' '))}
+function view(){PH=MQ.matches;VB=PH?[-18,-40,476,522]:[-94,-62,628,564];$('dial').setAttribute('viewBox',VB.join(' '))}
 view();
 function P(m,r){var a=(m-rot)/1440*2*Math.PI;return[220+r*Math.sin(a),220-r*Math.cos(a)]}
 function arc(a,b,r,w,c){if(b-a<=0)return'';b=Math.min(b,a+1439);var p=P(a,r),q=P(b,r);return '<path d="M'+p+' A'+r+' '+r+' 0 '+(b-a>720?1:0)+' 1 '+q+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'}
@@ -276,7 +278,7 @@ function dial(){
   h+=tx(x,o.y-2,sm?9.5:11.5,t,'class="s" style="fill:'+(c==='var(--fg)'?'var(--mut)':c)+'"')+tx(x,o.y+(sm?10.5:14),sm?13:16,hm(m),'style="fill:'+c+'" font-weight="700"')}
  function lead(m,o,X,c){if(X-o.x>3||c==='var(--dis)'&&Math.abs(lab(m).y-o.y)>3)h+='<path d="M'+P(m,222)+' L'+(X-5)+' '+(o.y-1)+'" fill="none" stroke="'+c+'" stroke-width="1" opacity=".65"/>';o.x=X}
  var used=[];
- if(r.late!=null&&r.over<=0){var l1=r.margin>=0?lab(r.late):null,at=r.late+r.dis,l3=r.dis?lab(at):null;
+ if(!PH&&r.late!=null&&r.over<=0){var l1=r.margin>=0?lab(r.late):null,at=r.late+r.dis,l3=r.dis?lab(at):null;
   // keep the two labels apart, and in one column when both are on the right
   if(l1&&l3){while(Math.abs(l3.y-l1.y)<(PH?20:31)&&(l1.an==='start'&&l3.an==='start'||l3.l<l1.l+l1.w+6&&l1.l<l3.l+l3.w+6))l3=lab(at+=4);
    if(l3.an==='start'&&l1.an==='start'&&Math.abs(l1.x-l3.x)<90){var X=Math.max(l1.x,l3.x);lead(r.late,l1,X,'var(--fg)');lead(r.late+r.dis,l3,X,'var(--dis)')}}
@@ -288,10 +290,36 @@ function dial(){
   while(at<m+400&&used.some(function(u){return Math.abs(u.y-o.y)<(PH?20:27)&&Math.abs(cxOf(u)-cxOf(o))<(u.hw||29)+hw+3})){o=lab(at+=4);o.hw=hw}
   h+=ref(m,c);if(at!==m)h+='<path d="M'+P(m,222)+' L'+P(at,225)+'" stroke="'+c+'" stroke-width="1" opacity=".65"/>';
   put(o,t,m,c,1);used.push(o)}
- if(r.eta!=null)limit(r.eta,'ETA',r.over>0?'var(--bad)':'#aab2c1',20); // same grey as the sector line it ends
- if(r.max)limit(r.end2,'Max duty',r.dis?'var(--dis)':'var(--max)',24); // one line: orange once discretion is used
+ if(!PH&&r.eta!=null)limit(r.eta,'ETA',r.over>0?'var(--bad)':'#aab2c1',20); // same grey as the sector line it ends
+ if(!PH&&r.max)limit(r.end2,'Max duty',r.dis?'var(--dis)':'var(--max)',24); // one line: orange once discretion is used
+ if(PH)(function(){
+  var L=[],T=function(m){return((m-rot)%1440+1440)%1440/4},pt=T(dxb()),rad=Math.PI/180,XY=function(a,q){return[220+q*Math.sin(a*rad),220-q*Math.cos(a*rad)]};
+  function add(m,t,c){L.push({m:m,t:t,c:c,a:T(m)})}
+  if(r.late!=null&&r.over<=0){if(r.margin>=0)add(r.late,'Latest ETD','var(--fg)');if(r.dis)add(r.late+r.dis,'Latest ETD','var(--dis)')}
+  if(r.eta!=null)add(r.eta,'ETA',r.over>0?'var(--bad)':'#aab2c1');
+  if(r.max)add(r.end2,'Max duty',r.dis?'var(--dis)':'var(--max)');
+  // airplane as five points, so labels can keep clear of it
+  var pl=[-8,-4,0,4,8].map(function(d){return XY(pt+d,225)});
+  // corner for each label: 0 top right, 1 bottom right, 2 bottom left, 3 top left; at most two in one if the other has room
+  L.forEach(function(l){l.k=Math.floor(l.a/90)});
+  [[0,1],[1,0],[2,3],[3,2]].forEach(function(c){var A=L.filter(function(l){return l.k===c[0]}),B=L.filter(function(l){return l.k===c[1]});
+   if(A.length>2&&B.length<2){A.sort(function(p,q){return Math.abs(Math.cos(p.a*rad))-Math.abs(Math.cos(q.a*rad))});A[0].k=c[1]}});
+  [0,1,2,3].forEach(function(ci){
+   var right=ci<2,low=ci===1||ci===2,G=L.filter(function(l){return l.k===ci});
+   // nearest to the horizontal takes the row nearest the middle
+   G.sort(function(p,q){return Math.abs(Math.cos(p.a*rad))-Math.abs(Math.cos(q.a*rad))});
+   var row=0;G.forEach(function(l,gi){
+    var dy,x0,left=G.length-gi;
+    for(;;row++){dy=130+row*34;x0=right?394:-16;var y0=low?220+dy:220-dy-30;
+     if(row>=4-left||!pl.some(function(p){return p[0]>x0-7&&p[0]<x0+69&&p[1]>y0-8&&p[1]<y0+38}))break}
+    row++;
+    var cx=x0+31,yy=low?220+dy:220-dy-30,ix=right?x0-1:x0+63,iy=yy+15,la=(Math.atan2(ix-220,220-iy)/rad+360)%360,q=217+gi*3,d=((la-l.a)%360+540)%360-180;
+    h+=ref(l.m,l.c);
+    var s0=XY(l.a,q),s1=XY(la,q);
+    h+='<path d="M'+s0+(Math.abs(d)>3?' A'+q+' '+q+' 0 0 '+(d>0?1:0)+' '+s1:'')+' L'+[ix,iy]+'" fill="none" stroke="'+l.c+'" stroke-width="1.3" opacity=".75"/>';
+    h+=tx(cx,yy+11,12.5,l.t,'class="s" style="fill:'+(l.c==='var(--fg)'?'var(--mut)':l.c)+'"')+tx(cx,yy+28,19,hm(l.m),'style="fill:'+l.c+'" font-weight="700"')})})})();
  // the airplane flies round the outside of the wheel at the present time; it turns over in the lower half to stay upright
- (function(){var m=dxb(),t=((m-rot)%1440+1440)%1440,q=P(m,228),low=t>360&&t<1080,w=75,hh2=w*PLANE_H;
+ (function(){var m=dxb(),t=((m-rot)%1440+1440)%1440,q=P(m,PH?225:228),low=t>360&&t<1080,w=PH?64:75,hh2=w*PLANE_H;
   h+=mark(m,196,214,'#000',5)+mark(m,197,213,'var(--fg)',2.5)+'<g transform="translate('+q+') rotate('+t/4+')'+(low?' scale(1,-1)':'')+'"><image href="'+PLANE+'" x="'+(-w/2)+'" y="'+(-hh2/2)+'" width="'+w+'" height="'+hh2+'"/></g>'})();
  h+='<path d="M220 29 L208 6 Q220 1 232 6 Z" fill="var(--fg)" stroke="#000" stroke-width="2"/><line x1="220" y1="47" x2="220" y2="71" stroke="var(--fg)" stroke-width="3"/>';
  h+=inner('dis',r.max?r.end:null)+inner('ifr',r.max?r.end-restExt():null);
@@ -306,7 +334,7 @@ function dial(){
  var l2=r.dis&&r.late!=null&&r.over<=0;$('ltd').hidden=!l2;if(l2)$('lat2').textContent=hm(r.late+r.dis);
  $('mini').innerHTML='<span>FDP ends '+zone0()+'<b style="color:#5b93f0">'+(r.max?hm(r.end):'--:--')+'</b></span>'+(r.dis?'<span>With discretion<b style="color:var(--dis)">'+hm(r.end2)+'</b></span>':'')+'<span>ETA<b>'+(r.eta!=null?hm(r.eta):'--:--')+'</b></span><span>Latest ETD<b>'+late+'</b></span>';
  var dd='--:--',row=function(n,a,b,c){return '<tr><td>'+n+'</td><td'+(c?' style="color:'+c+'"':'')+'>'+a+'</td>'+(r.dis?'<td class="d">'+(b||'')+'</td>':'')+'</tr>'};
- $('key').innerHTML=r.max?row('Report',hm(r.rep))+row('Latest ETD',late,l2?hm(r.late+r.dis):dd)+row('ETA',r.eta!=null?hm(r.eta):dd,'','#aab2c1')+row('Max duty',hm(r.end),r.dis?hm(r.end2):'',r.dis?'':'var(--max)'):'';
+ $('key').innerHTML=r.max?row('Report',hm(r.rep))+row('Latest ETD',late,l2?hm(r.late+r.dis):dd):'';
  $('adD').textContent=hh(dur('dis')||0);$('adR').textContent=ulr()?'n/a':hh(dur('ifr')||0);
  document.querySelectorAll('[data-adj]').forEach(function(b){var k=b.dataset.adj,v=added(k);b.disabled=k==='ifr'&&!!ulr()||(b.dataset.s<0?v<=0:v>=RING[k].top)});
  $('dial').setAttribute('aria-valuenow',rot);
