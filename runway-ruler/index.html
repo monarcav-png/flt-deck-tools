@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Runway Ruler</title>
+<meta name="theme-color" content="#2A2B2E">
+<meta name="description" content="Measures the distance from the displaced threshold to an exit on an airport chart screenshot.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Runway Ruler">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="ruler-180.png?v=1">
+<link rel="icon" type="image/png" href="ruler-192.png?v=1">
+<style>
+  :root{
+    --bg:#1F2022; --panel:#2A2B2E; --panel-2:#37393D; --line:#4C4F54;
+    --text:#F0F1F2; --text-dim:#B4B7BC;
+    --amber:#FFB000; --green:#39FF6A; --ice:#7FDFFF; --red:#FF5C5C;
+    --radius:6px;
+    color-scheme:dark;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none!important; }
+  html,body{ height:100%; margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; overflow:hidden; }
+  .app{ position:fixed; inset:0; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top,0px); padding-bottom:0; background:var(--bg); }
+  header{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1{ font-size:15px; margin:0; letter-spacing:.04em; }
+  header .sub{ font-size:10.5px; color:var(--text-dim); }
+  .tools{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .btn{ background:var(--panel-2); color:var(--text); border:1px solid var(--line); border-radius:var(--radius);
+    font-size:12px; padding:7px 10px; min-width:36px; cursor:pointer; white-space:nowrap; font-family:inherit; }
+  .btn:active{ background:var(--line); }
+  .btn.on{ border-color:var(--amber); color:var(--amber); }
+  .btn.sel{ border-color:var(--green); color:var(--green); }
+  .btn.primary{ background:var(--amber); color:#1a1200; border-color:var(--amber); font-weight:700; }
+  #view{ position:relative; flex:1; min-height:0; overflow:hidden; touch-action:none; background:#1F2022; cursor:grab; }
+  #img{ position:absolute; left:0; top:0; transform-origin:0 0; user-select:none; -webkit-user-drag:none; max-width:none; pointer-events:none; }
+  #ov{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .hint{ position:absolute; left:10px; top:10px; right:10px; font-size:11.5px; color:var(--text); background:rgba(31,32,34,.88); border:1px solid var(--line); border-radius:var(--radius); padding:7px 10px; pointer-events:none; }
+  .hint.warn{ border-color:var(--amber); }
+  .landing{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; text-align:center; background:var(--bg); z-index:5; }
+  .landing h2{ margin:0; font-size:20px; }
+  .landing p{ margin:0; color:var(--text-dim); font-size:13px; max-width:420px; line-height:1.5; }
+  .landing .btn{ font-size:14px; padding:11px 18px; }
+  .landing.drag{ outline:2px dashed var(--amber); outline-offset:-10px; }
+  .panel{ background:var(--panel); border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)); }
+  .read{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .big{ font-size:34px; font-weight:700; color:var(--amber); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .big small{ font-size:15px; font-weight:600; margin-left:4px; }
+  .ft{ font-size:20px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .ft small{ color:var(--text-dim); font-size:12px; }
+  .meta{ font-size:11px; color:var(--text-dim); margin-top:4px; font-variant-numeric:tabular-nums; min-height:14px; }
+  .chips{ display:flex; gap:6px; margin-top:8px; overflow-x:auto; padding-bottom:2px; }
+  .row{ display:flex; gap:6px; margin-top:8px; align-items:center; }
+  .lbl{ font-size:10.5px; color:var(--text-dim); letter-spacing:.06em; text-transform:uppercase; }
+  .sheet{ position:absolute; left:0; right:0; bottom:0; max-height:72%; overflow-y:auto; background:var(--panel); border-top:2px solid var(--amber); z-index:8; padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 30px rgba(0,0,0,.5); }
+  .sheet h3{ margin:0 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--amber); }
+  .sec{ padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  .sec:last-child{ border-bottom:0; margin-bottom:0; padding-bottom:0; }
+  .sec p{ margin:0 0 8px; font-size:12px; color:var(--text-dim); line-height:1.45; }
+  .sec .btns{ display:flex; gap:6px; flex-wrap:wrap; }
+  .field{ display:flex; gap:6px; align-items:center; margin-top:8px; }
+  input[type=text],input[type=number],select{ background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:var(--radius); padding:8px 9px; font-size:14px; font-family:inherit; min-width:0; }
+  .prow{ display:flex; gap:6px; align-items:center; margin-top:6px; }
+  .prow input{ flex:1; }
+  .prow .k{ font-size:10.5px; color:var(--text-dim); white-space:nowrap; }
+  .air-row{ display:flex; gap:6px; align-items:center; margin-top:8px; }
+  .air-row .nm{ flex:1; font-weight:700; letter-spacing:.04em; }
+  .air-row .d{ font-size:10.5px; color:var(--text-dim); }
+  .btn.blue{ border-color:#4DA3FF; color:#8CC4FF; }
+  .btn.blue.on{ background:#4DA3FF; color:#06121f; }
+  .calib{ position:absolute; left:10px; right:10px; bottom:10px; background:rgba(31,32,34,.94); border:1px solid #4DA3FF; border-radius:6px; padding:8px 10px; z-index:4; }
+  .calib .ct{ font-size:11.5px; line-height:1.4; }
+  .calib .cf{ display:flex; gap:8px; align-items:center; margin-top:6px; font-size:12px; color:var(--text-dim); }
+  .btn.del{ border-color:var(--red); color:var(--red); min-height:36px; }
+  .btn.del.sure{ background:var(--red); color:#2a0505; font-weight:700; }
+  .airpill{ display:inline-flex; gap:4px; }
+  .airpill .del{ min-width:44px; }
+  .msg{ font-size:12px; color:var(--text-dim); margin-top:8px; line-height:1.45; }
+</style>
+<div class="app">
+  <header>
+    <div>
+      <h1>RUNWAY RULER</h1>
+      <div class="sub" id="sub">Distance from the displaced threshold to an exit</div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="airBtn">Airports</button>
+      <button class="btn" id="upBtn">Upload</button>
+      <button class="btn" id="setupBtn">Fix</button>
+      <button class="btn" id="zin">+</button>
+      <button class="btn" id="zout">&minus;</button>
+      <button class="btn" id="fit">Fit</button>
+    </div>
+  </header>
+
+  <div id="view">
+    <img id="img" alt="Airport chart">
+    <svg id="ov"></svg>
+    <div class="hint" id="hint" hidden></div>
+    <div class="calib" id="calibBar" hidden>
+      <div class="ct">The blue ruler is on a runway. Type the length printed along that runway, for example 3967 for "3967 G 46". Tap another runway below to move the ruler to it. Drag the ends only if they are off the runway ends.</div>
+      <div class="ct" id="rInfo" style="margin-top:4px"></div>
+      <div class="cf" style="margin-top:6px">
+        <span>Runway length</span>
+        <input type="number" id="cVal" inputmode="decimal" placeholder="e.g. 3967" style="width:100px">
+        <select id="cUnit"><option>m</option><option>ft</option><option>NM</option><option>km</option></select>
+        <button class="btn blue on" id="cDone">Done</button>
+      </div>
+      <div class="cf" style="margin-top:6px">
+        <button class="btn" id="cFind">Use the scale bar instead</button>
+        <button class="btn" id="cHere">Bring ruler here</button>
+      </div>
+    </div>
+    <div class="calib" id="nameBar" hidden>
+      <div class="ct" id="nameTxt">I could not read these runway numbers from the chart. Type the number printed at each end (for example 08L).</div>
+      <div id="nameRows"></div>
+      <div class="cf"><button class="btn blue on" id="nameDone">Done</button></div>
+    </div>
+    <div class="landing" id="landing">
+      <h2>Upload a chart screenshot</h2>
+      <p>The app finds the runway starts and the green displaced-threshold lines by itself. Runway numbers are worked out from the runway direction, so check them (L, C and R are a guess). Type one runway length to set the scale, then save the airport. It all works with no internet.</p>
+      <button class="btn primary" id="upBtn2">Choose screenshot</button>
+      <div id="landSaved" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
+      <p style="font-size:11px">You can also drop an image here or paste one.</p>
+      <p id="noClaude" style="font-size:12px;color:var(--amber)" hidden>Not connected to Claude here, so runway numbers are not read. The app still finds the thresholds and runway starts. Use the blue Scale ruler on the chart scale bar, and rename the starts in Fix.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="read">
+      <div class="big" id="mainM">&mdash;<small>m</small></div>
+      <div class="ft" id="mainFt">&mdash;<small> ft</small></div>
+    </div>
+    <div class="meta" id="meta">&nbsp;</div>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <span class="lbl" id="chipLbl">Runway</span>
+      <span style="flex:1"></span>
+      <button class="btn blue" id="scaleTop">Scale</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="airSheet" hidden>
+    <div class="sec">
+      <h3>Saved airports <span id="airCount" style="color:var(--text-dim)"></span></h3>
+      <p>A saved airport keeps the chart, the runway start points and the scale on this device, so you can open it again without reading the chart. You can keep 4.</p>
+      <div class="field"><input type="text" id="airName" maxlength="12" placeholder="Airport, e.g. OEMD" style="flex:1"><button class="btn primary" id="airSave">Save this chart</button></div>
+      <div class="msg" id="airMsg"></div>
+      <div id="airList"></div>
+    </div>
+    <div class="btns"><button class="btn" id="airClose">Close</button> <button class="btn" id="airClear" hidden>Remove chart from screen</button></div>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sec">
+      <h3>Scale</h3>
+      <p id="scaleTxt">Not set.</p>
+      <div class="btns"><button class="btn blue" id="scaleBtn">Set scale with the blue ruler</button></div>
+    </div>
+    <div class="sec">
+      <h3>Runways and start points</h3>
+      <p>Use this only if the automatic reading is wrong. Rename a start point, delete a wrong one, add one by hand, or set the scale yourself.</p>
+      <div class="btns">
+        <button class="btn primary" id="detectBtn">Read chart again</button>
+        <button class="btn" id="addBtn">Add start point by hand</button>
+        <button class="btn" id="clearPts">Clear all</button>
+      </div>
+      <div class="msg" id="detmsg"></div>
+      <div id="plist"></div>
+    </div>
+    <div class="btns"><button class="btn" id="closeSheet">Close</button></div>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+const SAMPLE_SRC = "";
+const SAMPLE_SCALE = 0.3425;          // px per metre on the Dubai sample chart
+const SAMPLE_NAMES = [ {n:'12R', x:504.7, y:407.6}, {n:'30R', x:1082.8, y:591.4}, {n:'30L', x:1569.5, y:1023.3} ];
+const M_TO_FT = 3.28084;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+
+const view = $('view'), img = $('img'), ov = $('ov');
+let IMG_W = 0, IMG_H = 0, PX_PER_M = null, isSample = false, PIX = null, loadToken = 0;
+let pts = [];            // start points {name,x,y,ang,kind}
+let sel = -1; const lock = true;
+let V = { s:1, tx:0, ty:0 };
+let start = {x:0,y:0}, end = {x:0,y:0};
+let mode = 'measure';    // measure | addA | addB
+let calib = null, calibOn = false;
+const UNIT_M = {m:1, ft:0.3048, NM:1852, km:1000};
+let tmp = {};
+
+
+const toScr = p => ({ x: p.x*V.s + V.tx, y: p.y*V.s + V.ty });
+const toImg = p => ({ x:(p.x - V.tx)/V.s, y:(p.y - V.ty)/V.s });
+function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+function el(name, attrs, parent){
+  const e = document.createElementNS(NS, name);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent||ov).appendChild(e); return e;
+}
+function setHint(t, warn){
+  const h = $('hint');
+  if(!t){ h.hidden = true; return; }
+  h.hidden = false; h.textContent = t; h.className = 'hint' + (warn?' warn':'');
+}
+
+// ---------- day charts ----------
+// The finder was built for night charts: near-black runways, white lettering, dark background. A day chart has dark grey
+// runways, black lettering and a white background, so it gets two helper pictures: one where only runway grey is black,
+// and a negative for the lettering, the circles and the scale bar. A night chart is used as it is.
+let DAY = false, INV = null;
+function isDayChart(d){
+  let n=0, light=0;
+  for(let i=0;i<d.length;i+=4*97){ n++; if(0.3*d[i]+0.59*d[i+1]+0.11*d[i+2] > 170) light++; }
+  return light > n*0.5;
+}
+function negative(d){ const o=new Uint8ClampedArray(d.length); for(let i=0;i<d.length;i+=4){ o[i]=255-d[i]; o[i+1]=255-d[i+1]; o[i+2]=255-d[i+2]; o[i+3]=255; } return o; }
+// runway grey of this chart: the most common dark, neutral shade (black lettering and lines are left out)
+function runwayGrey(d){
+  const hs=new Uint32Array(130);
+  for(let i=0;i<d.length;i+=4){ const r=d[i],g=d[i+1],b=d[i+2], hi=Math.max(r,g,b); if(hi<130 && hi-Math.min(r,g,b)<14) hs[Math.round((r+g+b)/3)]++; }
+  let best=64, bv=0; for(let v=30;v<110;v++){ const c=hs[v-1]+hs[v]+hs[v+1]; if(c>bv){ bv=c; best=v; } }
+  return best;
+}
+function runwayPicture(d){
+  const g0=runwayGrey(d), o=new Uint8ClampedArray(d.length).fill(255);
+  for(let i=0;i<d.length;i+=4){ const r=d[i],g=d[i+1],b=d[i+2], v=(r+g+b)/3; const on = Math.abs(v-g0)<=20 && Math.max(r,g,b)-Math.min(r,g,b)<22; o[i]=o[i+1]=o[i+2]= on?0:200; }
+  return o;
+}
+
+// ---------- loading an image ----------
+let curSrc = '', curName = '';
+function loadSrc(src, sample, preset){
+  const im = new Image();
+  im.onload = ()=>{
+    IMG_W = im.naturalWidth; IMG_H = im.naturalHeight;
+    img.src = src; img.style.width = IMG_W+'px'; img.style.height = IMG_H+'px';
+    curSrc = src; curName = preset ? preset.name : '';
+    isSample = !!sample; PX_PER_M = sample ? SAMPLE_SCALE : null; calib = null; calibOn = false; $('calibBar').hidden = true; pendingNames = false; $('nameBar').hidden = true;
+    pts = []; sel = -1; mode = 'measure'; tmp = {};
+    if(preset){ PX_PER_M = preset.pxPerM; pts = preset.pts.map(p=>({...p})); if(preset.calib) calib = JSON.parse(JSON.stringify(preset.calib)); }
+    const cv = document.createElement('canvas'); cv.width=IMG_W; cv.height=IMG_H;
+    const cx = cv.getContext('2d',{willReadFrequently:true}); cx.drawImage(im,0,0); PIX = cx.getImageData(0,0,IMG_W,IMG_H).data;
+    DAY = isDayChart(PIX); INV = DAY ? negative(PIX) : PIX;
+    const token = ++loadToken;
+    $('landing').hidden = true;
+    fitView();
+    updateScaleText(); render(); renderChips(); updateSub();
+    if(preset){ setHint('Tap a runway below, then drag the amber handle to the exit.'); return; }
+    runDetect(true).then(()=>{
+      if(token!==loadToken) return;
+      if(sample){ setHint('Tap a runway below, then drag the amber handle to the exit.'); }
+      else readWithClaude(token);
+    });
+  };
+  im.onerror = ()=> alert('That file could not be read as an image.');
+  im.src = src;
+}
+function loadFile(f){
+  if(!f || !f.type.startsWith('image/')) return;
+  const r = new FileReader(); r.onload = ()=> loadSrc(r.result,false); r.readAsDataURL(f);
+}
+$('upBtn').onclick = $('upBtn2').onclick = ()=> $('file').click();
+$('file').onchange = e=>{ loadFile(e.target.files[0]); e.target.value=''; };
+function updateSub(){ $('sub').textContent = (curName ? curName+' \u00b7 ' : '') + 'Distance from the displaced threshold to an exit'; }
+['dragover','dragenter'].forEach(ev=> document.addEventListener(ev, e=>{ e.preventDefault(); $('landing').classList.add('drag'); }));
+['dragleave','drop'].forEach(ev=> document.addEventListener(ev, e=>{ e.preventDefault(); $('landing').classList.remove('drag'); }));
+document.addEventListener('drop', e=>{ const f = e.dataTransfer && e.dataTransfer.files[0]; loadFile(f); });
+document.addEventListener('paste', e=>{
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  for(const it of items){ if(it.type.startsWith('image/')){ loadFile(it.getAsFile()); break; } }
+});
+
+// ---------- view ----------
+function fitView(){
+  if(!IMG_W) return;
+  const r = view.getBoundingClientRect();
+  V.s = Math.min(r.width/IMG_W, r.height/IMG_H);
+  V.tx = (r.width - IMG_W*V.s)/2; V.ty = (r.height - IMG_H*V.s)/2;
+  render();
+}
+function zoomAt(f, cx, cy){
+  const ns = Math.max(0.1, Math.min(10, V.s*f)); f = ns/V.s;
+  V.tx = cx - (cx - V.tx)*f; V.ty = cy - (cy - V.ty)*f; V.s = ns; render();
+}
+function centerOn(p, minScale){
+  const r = view.getBoundingClientRect();
+  V.s = Math.max(V.s, minScale||1);
+  V.tx = r.width/2 - p.x*V.s; V.ty = r.height*0.42 - p.y*V.s;
+}
+
+// ---------- measurement ----------
+function curAng(){ return (lock && sel>=0 && pts[sel]) ? pts[sel].ang : null; }
+function constrain(){
+  const a = curAng(); if(a===null) return;
+  const ux = Math.cos(a), uy = Math.sin(a);
+  const t = (end.x-start.x)*ux + (end.y-start.y)*uy;
+  end = { x:start.x + ux*t, y:start.y + uy*t };
+}
+function niceStep(minPx){
+  const steps=[10,25,50,100,250,500,1000,2500,5000];
+  for(const st of steps){ if(st*PX_PER_M*V.s >= minPx) return st; }
+  return 5000;
+}
+
+function render(){
+  img.style.transform = `translate(${V.tx}px,${V.ty}px) scale(${V.s})`;
+  ov.innerHTML='';
+  if(!IMG_W) return;
+  constrain();
+
+  // start points
+  pts.forEach((p,i)=>{
+    const s = toScr(p);
+    const on = (i===sel);
+    el('circle',{cx:s.x,cy:s.y,r:on?13:10,fill:'none',stroke:'#39FF6A','stroke-width':on?2:1.4,'stroke-dasharray':on?'':'3 3',opacity:on?1:.8});
+    const t = el('text',{x:s.x+15,y:s.y-11,fill:'#39FF6A','font-size':12,'font-weight':700,stroke:'#1F2022','stroke-width':3,'paint-order':'stroke'}); t.textContent = p.name;
+  });
+  // pending taps
+  const mark = (p,col,txt)=>{ const s=toScr(p); el('circle',{cx:s.x,cy:s.y,r:7,fill:col,stroke:'#000','stroke-width':1.5}); if(txt){ const t=el('text',{x:s.x+11,y:s.y-9,fill:col,'font-size':12,'font-weight':700,stroke:'#1F2022','stroke-width':3,'paint-order':'stroke'}); t.textContent=txt; } };
+  if(calib){
+    const a = toScr(calib.a), b = toScr(calib.b), on = calibOn, B = '#4DA3FF';
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len;
+    el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:B,'stroke-width':on?3:2,opacity:on?1:.55});
+    [a,b].forEach(q=> el('line',{x1:q.x+nx*(on?16:8),y1:q.y+ny*(on?16:8),x2:q.x-nx*(on?16:8),y2:q.y-ny*(on?16:8),stroke:B,'stroke-width':2,opacity:on?1:.55}));
+    if(on){
+      [a,b].forEach(q=>{ el('circle',{cx:q.x,cy:q.y,r:9,fill:B,stroke:'#06121f','stroke-width':2}); el('circle',{cx:q.x,cy:q.y,r:22,fill:'none',stroke:B,'stroke-width':1,opacity:.5}); });
+      const t = el('text',{x:(a.x+b.x)/2+nx*20,y:(a.y+b.y)/2+ny*20+4,fill:'#8CC4FF','font-size':12,'font-weight':700,'text-anchor':'middle',stroke:'#1F2022','stroke-width':3,'paint-order':'stroke'});
+      t.textContent = calib.value>0 ? `${calib.value} ${calib.unit}` : 'type the length';
+    }
+  }
+  if(tmp.addA){ mark(tmp.addA,'#39FF6A','start'); }
+
+  if(mode==='measure' && hasStart() && !calibOn){
+    const a = toScr(start), b = toScr(end);
+    const dx = b.x-a.x, dy = b.y-a.y, len = Math.hypot(dx,dy);
+    const ang = curAng();
+    const ux = len>0.5 ? dx/len : (ang!==null?Math.cos(ang):1), uy = len>0.5 ? dy/len : (ang!==null?Math.sin(ang):0);
+    const nx = -uy, ny = ux;
+    const distPx = Math.hypot(end.x-start.x, end.y-start.y);
+    if(len>0.5){
+      const hw = 9;
+      el('polygon',{points:`${a.x+nx*hw},${a.y+ny*hw} ${b.x+nx*hw},${b.y+ny*hw} ${b.x-nx*hw},${b.y-ny*hw} ${a.x-nx*hw},${a.y-ny*hw}`,
+        fill:'rgba(255,176,0,.28)',stroke:'#FFB000','stroke-width':1.2});
+      if(PX_PER_M){
+        const minor = niceStep(9), major = niceStep(70);
+        const totalM = distPx/PX_PER_M;
+        for(let m=0; m<=totalM+0.01; m+=minor){
+          const isMaj = Math.abs(m/major - Math.round(m/major)) < 1e-6;
+          const px = m*PX_PER_M*V.s;
+          const cx = a.x+ux*px, cy = a.y+uy*px, l = isMaj ? hw : hw*0.55;
+          el('line',{x1:cx-nx*l,y1:cy-ny*l,x2:cx+nx*l,y2:cy+ny*l,stroke:'#FFB000','stroke-width':isMaj?1.6:1});
+          if(isMaj && m>0){
+            const t = el('text',{x:cx+nx*(hw+12),y:cy+ny*(hw+12)+4,fill:'#FFD27A','font-size':11,'text-anchor':'middle','font-weight':600,stroke:'#1F2022','stroke-width':3,'paint-order':'stroke'});
+            t.textContent = fmt(m);
+          }
+        }
+      }
+    }
+    const cl = 70;
+    el('line',{x1:b.x+nx*cl,y1:b.y+ny*cl,x2:b.x-nx*cl,y2:b.y-ny*cl,stroke:'#FFB000','stroke-width':1,'stroke-dasharray':'4 4'});
+    el('line',{x1:a.x+nx*cl,y1:a.y+ny*cl,x2:a.x-nx*cl,y2:a.y-ny*cl,stroke:'#39FF6A','stroke-width':1,'stroke-dasharray':'4 4'});
+    el('circle',{cx:a.x,cy:a.y,r:9,fill:'#39FF6A',stroke:'#05200d','stroke-width':2});
+    el('circle',{cx:b.x,cy:b.y,r:9,fill:'#FFB000',stroke:'#2a1d00','stroke-width':2});
+    el('circle',{cx:a.x,cy:a.y,r:22,fill:'none',stroke:'#39FF6A','stroke-width':1,opacity:.45});
+    el('circle',{cx:b.x,cy:b.y,r:22,fill:'none',stroke:'#FFB000','stroke-width':1,opacity:.45});
+  }
+  readout();
+}
+function hasStart(){ return sel>=0 || tmp.free; }
+
+function readout(){
+  const mainM = $('mainM'), mainFt = $('mainFt'), meta = $('meta');
+  if(!IMG_W || !hasStart()){
+    mainM.innerHTML = '&mdash;<small>m</small>'; mainFt.innerHTML = '&mdash;<small> ft</small>';
+    meta.textContent = IMG_W ? (pts.length ? 'Choose a start point below.' : 'No start points yet. Use Setup to detect runways or add one by hand.') : '';
+    return;
+  }
+  if(!PX_PER_M){
+    mainM.innerHTML = '&mdash;<small>m</small>'; mainFt.innerHTML = '&mdash;<small> ft</small>';
+    meta.textContent = 'Set the scale first (Setup).'; return;
+  }
+  const straight = Math.hypot(end.x-start.x, end.y-start.y)/PX_PER_M;
+  const ang = curAng();
+  let main = straight, text;
+  if(ang!==null){
+    const ux=Math.cos(ang), uy=Math.sin(ang);
+    main = Math.abs((end.x-start.x)*ux + (end.y-start.y)*uy)/PX_PER_M;
+    text = `Along ${pts[sel].name} runway axis from ${pts[sel].kind==='DT'?'displaced threshold':'runway end'} to the exit marker` + (pts[sel].rwL && PX_PER_M ? ` · black runway on the chart ≈ ${Math.round(pts[sel].rwL/PX_PER_M).toLocaleString()} m`:'');
+  } else if(sel>=0){
+    const p = pts[sel], ux=Math.cos(p.ang), uy=Math.sin(p.ang);
+    const al = Math.abs((end.x-start.x)*ux + (end.y-start.y)*uy)/PX_PER_M;
+    const cr = Math.abs(-(end.x-start.x)*uy + (end.y-start.y)*ux)/PX_PER_M;
+    text = `Straight line. Along runway ${fmt(al)} m, across ${fmt(cr)} m`;
+  } else text = 'Straight line';
+  mainM.innerHTML = `${fmt(main)}<small>m</small>`;
+  mainFt.innerHTML = `${fmt(main*M_TO_FT)}<small> ft</small>`;
+  meta.textContent = text;
+}
+
+function selectPoint(i, recenter){
+  if(i<0 || i>=pts.length) return;
+  sel = i; const p = pts[i];
+  start = {x:p.x, y:p.y};
+  const L = 1000*(PX_PER_M||0.3)*1;
+  end = { x:p.x + Math.cos(p.ang)*L, y:p.y + Math.sin(p.ang)*L };
+  if(recenter) centerOn(p, 1.0);
+  if(calibOn && p.ra) placeCalibOnRunway(p);
+  render(); renderChips(); if(calibOn) updateRInfo(); else setHint('');
+}
+function renderChips(){
+  const c = $('chips'); c.innerHTML='';
+  pts.forEach((p,i)=>{
+    const b = document.createElement('button');
+    b.className = 'btn' + (i===sel?' sel':''); b.textContent = p.name;
+    b.onclick = ()=> selectPoint(i,true);
+    c.appendChild(b);
+  });
+  $('chipLbl').textContent = pts.length ? 'Tap a runway' : 'No runways yet';
+  renderPlist();
+}
+
+// ---------- interaction ----------
+const ptr = new Map();
+let drag = null, pan = null, pinch = null, down = null;
+function rel(e){ const r = view.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+function hitHandle(p){
+  if(calibOn && calib){
+    const a = toScr(calib.a), b = toScr(calib.b);
+    const da = Math.hypot(p.x-a.x,p.y-a.y), db = Math.hypot(p.x-b.x,p.y-b.y);
+    if(da<=36 && da<=db) return 'ca';
+    if(db<=36) return 'cb';
+    return null;
+  }
+  if(mode!=='measure' || !hasStart()) return null;
+  const a = toScr(start), b = toScr(end);
+  const da = Math.hypot(p.x-a.x,p.y-a.y), db = Math.hypot(p.x-b.x,p.y-b.y);
+  if(da<=34 && da<=db) return 'start';
+  if(db<=34) return 'end';
+  return null;
+}
+view.addEventListener('pointerdown', e=>{
+  if(!IMG_W || e.target.closest('.calib')) return;
+  view.setPointerCapture(e.pointerId);
+  const p = rel(e); ptr.set(e.pointerId, p);
+  if(ptr.size===1){
+    down = { x:p.x, y:p.y, moved:false };
+    drag = hitHandle(p);
+    if(!drag) pan = { x:p.x, y:p.y, tx:V.tx, ty:V.ty };
+    if(drag==='start' && sel>=0){ /* moving start by hand keeps the runway direction */ }
+  } else if(ptr.size===2){
+    drag = null; pan = null; if(down) down.moved = true;
+    const [p1,p2] = [...ptr.values()];
+    pinch = { d:Math.hypot(p1.x-p2.x,p1.y-p2.y), s:V.s, tx:V.tx, ty:V.ty, cx:(p1.x+p2.x)/2, cy:(p1.y+p2.y)/2 };
+  }
+});
+view.addEventListener('pointermove', e=>{
+  if(!ptr.has(e.pointerId)) return;
+  const p = rel(e); ptr.set(e.pointerId, p);
+  if(down && Math.hypot(p.x-down.x,p.y-down.y)>8) down.moved = true;
+  if(pinch && ptr.size>=2){
+    const [p1,p2] = [...ptr.values()];
+    const d = Math.hypot(p1.x-p2.x,p1.y-p2.y), cx=(p1.x+p2.x)/2, cy=(p1.y+p2.y)/2;
+    const ns = Math.max(0.1, Math.min(10, pinch.s*d/pinch.d)), f = ns/pinch.s;
+    V.s = ns; V.tx = cx - (pinch.cx - pinch.tx)*f; V.ty = cy - (pinch.cy - pinch.ty)*f;
+    render();
+  } else if(drag){
+    const ip = toImg(p);
+    if(drag==='ca'){ calib.a = {x:ip.x,y:ip.y}; applyCalib(); }
+    else if(drag==='cb'){ calib.b = {x:ip.x,y:ip.y}; applyCalib(); }
+    else if(drag==='start'){ const dx=ip.x-start.x, dy=ip.y-start.y; start={x:ip.x,y:ip.y}; end={x:end.x+dx,y:end.y+dy}; }
+    else end = { x:ip.x, y:ip.y };
+    render();
+  } else if(pan){
+    V.tx = pan.tx + (p.x-pan.x); V.ty = pan.ty + (p.y-pan.y); render();
+  }
+});
+function up(e){
+  const wasTap = down && !down.moved && ptr.size===1 && !drag;
+  const p = ptr.get(e.pointerId);
+  ptr.delete(e.pointerId);
+  if(ptr.size<2) pinch=null;
+  if(ptr.size===0){ drag=null; pan=null; if(wasTap && p) onTap(toImg(p), p); down=null; }
+}
+view.addEventListener('pointerup', up); view.addEventListener('pointercancel', e=>{ ptr.delete(e.pointerId); pinch=null; if(!ptr.size){drag=null;pan=null;down=null;} });
+view.addEventListener('wheel', e=>{ e.preventDefault(); const p=rel(e); zoomAt(e.deltaY<0?1.15:1/1.15, p.x, p.y); }, {passive:false});
+
+function onTap(ip, sp){
+  if(calibOn) return;
+  if(mode==='addA'){ tmp.addA = ip; mode='addB'; setHint('Now tap a second point further along the same runway, so the app knows its direction.'); render(); }
+  else if(mode==='addB'){
+    const A = tmp.addA; const ang = Math.atan2(ip.y-A.y, ip.x-A.x);
+    pts.push({ name:'Start '+(pts.length+1), x:A.x, y:A.y, ang, kind:'manual' });
+    tmp = {}; mode='measure'; selectPoint(pts.length-1,false); renderChips();
+    setHint('Start point added. Rename it in Setup if you like.');
+  } else {
+    // select a nearby start point
+    let best=-1, bd=30;
+    pts.forEach((p,i)=>{ const s=toScr(p); const d=Math.hypot(s.x-sp.x,s.y-sp.y); if(d<bd){bd=d;best=i;} });
+    if(best>=0) selectPoint(best,false);
+  }
+}
+
+// ---------- setup sheet ----------
+function openSheet(open){ $('sheet').hidden = !open; if(open) $('airSheet').hidden = true; }
+$('setupBtn').onclick = ()=> openSheet($('sheet').hidden);
+$('closeSheet').onclick = ()=> openSheet(false);
+function updateScaleText(){
+  $('scaleTxt').textContent = PX_PER_M ? `Scale: 1000 m = ${(PX_PER_M*1000).toFixed(1)} px on this image.` : 'Not set. Use the blue ruler on the chart scale bar.';
+  $('scaleTop').classList.toggle('on', calibOn);
+}
+function applyCalib(){
+  if(!calib) return;
+  const v = parseFloat($('cVal').value); calib.value = v>0 ? v : calib.value; calib.unit = $('cUnit').value;
+  const d = Math.hypot(calib.b.x-calib.a.x, calib.b.y-calib.a.y);
+  if(calib.value>0 && d>2) PX_PER_M = d/(calib.value*UNIT_M[calib.unit]);
+  updateScaleText();
+  render();
+}
+
+// find the chart's scale bar by itself: a row of 4+ equal white dashes, then follow its thin line to the end tick
+function findScaleBar(){
+  if(!PIX) return null;
+  const k = Math.max(IMG_W,IMG_H)/2388;
+  const lum = (x,y)=>{ const o=(y*IMG_W+x)*4; return 0.3*INV[o]+0.59*INV[o+1]+0.11*INV[o+2]; };
+  const cands = [];
+  for(let y=Math.floor(IMG_H*0.45); y<IMG_H; y++){
+    const runs=[]; let rs=-1;
+    for(let x=0;x<=IMG_W;x++){
+      const b = x<IMG_W && lum(x,y)>190;
+      if(b){ if(rs<0) rs=x; } else if(rs>=0){ const L=x-rs; if(L>=10*k && L<=100*k) runs.push({a:rs,b:x-1,L}); rs=-1; }
+    }
+    if(runs.length<4) continue;
+    // a chain of runs of equal length at an even pitch
+    for(let i=0;i<runs.length-3;i++){
+      let n=1, j=i; const L0=runs[i].L, pitch0 = runs[i+1].a-runs[i].a;
+      while(j+1<runs.length && Math.abs(runs[j+1].L-L0)<=Math.max(3,L0*0.2) && Math.abs((runs[j+1].a-runs[j].a)-pitch0)<=Math.max(4,pitch0*0.15)){ j++; n++; }
+      if(n>=4){ cands.push({y, x0:runs[i].a, L:L0, n}); i=j; }
+    }
+  }
+  if(!cands.length) return null;
+  // merge consecutive rows of the same dash row, keep the rows with the longest dashes (the upper bar)
+  const rowsets=[]; cands.sort((p,q)=>p.y-q.y||p.x0-q.x0);
+  cands.forEach(c=>{ const r=rowsets.find(r=>Math.abs(r.y1-c.y)<=1 && Math.abs(r.x0-c.x0)<=3*k); if(r){ r.y1=c.y; } else rowsets.push({y0:c.y,y1:c.y,x0:c.x0,L:c.L,n:c.n}); });
+  rowsets.sort((p,q)=>q.L-p.L);
+  const best = rowsets[0], yc = (best.y0+best.y1)/2;
+  // thin line: bright (relative to the background) along the dash rows
+  let bg=[]; for(let x=Math.max(0,best.x0-60);x<Math.min(IMG_W,best.x0+500);x+=5) bg.push(lum(x,Math.round(yc)+18));
+  bg.sort((p,q)=>p-q); const THR = bg[bg.length>>1] + 28;
+  const on = x=>{ for(let y=Math.round(yc)-2;y<=Math.round(yc)+2;y++) if(lum(x,y)>THR) return true; return false; };
+  let x = best.x0, last=x, gap=0;
+  while(x<IMG_W-1 && gap<=3){ x++; if(on(x)){ last=x; gap=0; } else gap++; }
+  if(last-best.x0 < 40*k) return null;
+  return { a:{x:best.x0, y:yc}, b:{x:last, y:yc} };
+}
+function centerCalib(auto, quiet){
+  const r = view.getBoundingClientRect();
+  if(!calib) calib = { value:1000, unit:'m' };
+  const f = auto ? findScaleBar() : null;
+  if(f){
+    calib.a = f.a; calib.b = f.b;
+    if(!quiet){
+      V.s = Math.min(3, Math.max(1, r.width*0.7/Math.max(40, f.b.x-f.a.x)));
+      V.tx = r.width/2 - (f.a.x+f.b.x)/2*V.s; V.ty = r.height*0.42 - f.a.y*V.s;
+      setHint('Blue ruler placed on the scale bar. Check both ends sit on the 0 mark and the last mark, then type the bar length (for example 1000 m).', true);
+    }
+  } else {
+    calib.a = toImg({x:r.width*0.3,y:r.height*0.45}); calib.b = toImg({x:r.width*0.7,y:r.height*0.45});
+  }
+  applyCalib();
+}
+
+// ask the person for the runway numbers the app could not read for itself
+let pendingNames = false;
+function askNames(){
+  const bad = pts.filter(p=> p.kind!=='manual' && p.sure!==true);
+  if(!bad.length){ pendingNames=false; return false; }
+  pendingNames = true; openSheet(false);
+  $('nameBar').hidden = false; $('calibBar').hidden = true; calibOn = false;
+  const box = $('nameRows'); box.innerHTML='';
+  bad.slice(0,8).forEach(p=>{
+    const row = document.createElement('div'); row.className='cf';
+    const go = document.createElement('button'); go.className='btn'; go.textContent='Show';
+    go.onclick = ()=>{ const r=view.getBoundingClientRect(); V.s=Math.max(V.s,1.4); V.tx=r.width/2-p.x*V.s; V.ty=r.height*0.4-p.y*V.s; render(); };
+    const inp = document.createElement('input'); inp.type='text'; inp.maxLength=4; inp.value=p.name.replace('?',''); inp.style.width='84px'; inp.style.textTransform='uppercase';
+    inp.onchange = ()=>{ const v=inp.value.trim().toUpperCase(); if(v){ p.name=v; p.sure=true; renderChips(); render(); } };
+    const sp = document.createElement('span'); sp.textContent = 'guess: '+p.name; sp.style.opacity='.7';
+    row.append(go,inp,sp); box.appendChild(row);
+  });
+  setHint('', false); renderChips(); render();
+  return true;
+}
+$('nameDone').onclick = ()=>{
+  document.querySelectorAll('#nameRows input').forEach(i=>i.onchange());
+  pts.forEach(p=>{ if(p.sure!==true) p.sure=true; });
+  $('nameBar').hidden = true; pendingNames=false; renderChips(); render();
+  if(!PX_PER_M) openCalib(true); else setHint('Tap a runway below, then drag the amber handle to the exit.');
+};
+
+// scale from the longest runway whose printed length is known: a long reference, so more accurate than the scale bar
+function scaleFromRunways(){
+  const c = pts.filter(p=>p.rwL && p.printedLen).sort((a,b)=>b.rwL-a.rwL)[0];
+  if(!c) return false;
+  PX_PER_M = c.rwL / c.printedLen;
+  if(calib){ const d=Math.hypot(calib.b.x-calib.a.x, calib.b.y-calib.a.y); calib.unit='m'; calib.value=Math.round(d/PX_PER_M*10)/10; }
+  updateScaleText();
+  setHint('Scale set from runway '+c.name+' ('+c.printedLen.toLocaleString()+' m printed). Tap a runway below, then drag the amber handle to the exit.');
+  return true;
+}
+// calibration panel: point at the longest runway and say what to type
+function updateRInfo(){
+  const longest = pts.map((p,i)=>({p,i})).filter(o=>o.p.rwL).sort((a,b)=>b.p.rwL-a.p.rwL)[0];
+  if(sel<0 && longest){ sel = longest.i; renderChips(); }
+  const q = pts[sel] && pts[sel].rwL ? pts[sel] : (longest && longest.p);
+  const el = $('rInfo'); if(!q){ el.textContent=''; return; }
+  el.textContent = 'Selected runway: '+q.name+' (the black runway measures about '+(PX_PER_M? Math.round(q.rwL/PX_PER_M).toLocaleString()+' m':Math.round(q.rwL)+' px')+' on the current scale). Use the full runway length printed along it, for example 3202 G 61 means 3202 m, not the TORA from the table.';
+}
+
+function placeCalibOnRunway(p){
+  if(!p || !p.ra) return false;
+  if(!calib) calib = { value:0, unit:'m' };
+  calib.a = {x:p.ra.x,y:p.ra.y}; calib.b = {x:p.rb.x,y:p.rb.y}; calib.unit='m'; calib.value = p.printedLen || 0;
+  $('cVal').value = calib.value || ''; $('cUnit').value='m';
+  applyCalib(); return true;
+}
+function openCalib(on){
+  if(on && pendingNames) return;
+  if(!IMG_W) return;
+  calibOn = on; $('calibBar').hidden = !on; openSheet(false);
+  if(on){
+    if(!calib){
+      const lg = pts.filter(p=>p.rwL).sort((x,y)=>y.rwL-x.rwL)[0];
+      if(!PX_PER_M){ const f = findScaleBar(); if(f) PX_PER_M = (f.b.x-f.a.x)/1000; }   // provisional scale from the bar until a runway length is typed
+      if(lg){ sel = pts.indexOf(lg); placeCalibOnRunway(lg); renderChips(); } else centerCalib(true,false);
+    }
+    else { const r = view.getBoundingClientRect(), sa = toScr(calib.a), sb = toScr(calib.b);
+      const vis = q=> q.x>0 && q.x<r.width && q.y>0 && q.y<r.height;
+      if(!vis(sa) && !vis(sb)){ const d = {x:calib.b.x-calib.a.x, y:calib.b.y-calib.a.y}; centerOn({x:(calib.a.x+calib.b.x)/2, y:(calib.a.y+calib.b.y)/2}, Math.min(V.s,1)); } }
+    $('cVal').value = calib.value>0 ? calib.value : ''; $('cUnit').value = calib.unit; setHint('');
+    updateRInfo();
+  } else if(PX_PER_M) setHint('Scale set. Tap a runway below, then drag the amber handle to the exit.');
+  updateScaleText(); render();
+}
+$('scaleBtn').onclick = ()=> openCalib(true);
+$('scaleTop').onclick = ()=> openCalib(!calibOn);
+$('cDone').onclick = ()=> openCalib(false);
+$('cFind').onclick = ()=>centerCalib(true);
+$('cHere').onclick = ()=>centerCalib(false);
+
+$('cVal').oninput = applyCalib; $('cUnit').onchange = applyCalib;
+$('addBtn').onclick = ()=>{ if(!IMG_W) return; tmp={}; mode='addA'; openSheet(false); setHint('Tap the start point on the runway (the displaced threshold line, or the runway end).', true); };
+$('clearPts').onclick = ()=>{ pts=[]; sel=-1; renderChips(); render(); };
+$('detectBtn').onclick = ()=>{ if(IMG_W) runDetect(false); };
+$('zin').onclick  = ()=>{ const r=view.getBoundingClientRect(); zoomAt(1.4, r.width/2, r.height/2); };
+$('zout').onclick = ()=>{ const r=view.getBoundingClientRect(); zoomAt(1/1.4, r.width/2, r.height/2); };
+$('fit').onclick = fitView;
+window.addEventListener('resize', fitView);
+
+function renderPlist(){
+  const box = $('plist'); box.innerHTML='';
+  pts.forEach((p,i)=>{
+    const row = document.createElement('div'); row.className='prow';
+    const inp = document.createElement('input'); inp.type='text'; inp.value=p.name; inp.id='pname'+i; inp.maxLength=12;
+    inp.onchange = ()=>{ p.name = inp.value.trim() || p.name; renderChips(); render(); };
+    const k = document.createElement('span'); k.className='k'; k.textContent = p.kind==='DT'?'displaced thr.':(p.kind==='end'?'runway end':'manual');
+    const go = document.createElement('button'); go.className='btn'; go.textContent='Show'; go.onclick=()=>{ selectPoint(i,true); openSheet(false); };
+    const del = document.createElement('button'); del.className='btn'; del.textContent='×'; del.onclick=()=>{ pts.splice(i,1); if(sel===i) sel=-1; else if(sel>i) sel--; renderChips(); render(); };
+    row.append(inp,k,go,del); box.appendChild(row);
+  });
+}
+
+// ---------- saved airports (kept on this device) ----------
+const MAX_AIR = 4;
+let saved = [], persistent = true;
+function idb(){ return new Promise((res,rej)=>{ try{ const r = indexedDB.open('runway-ruler',1); r.onupgradeneeded = ()=> r.result.createObjectStore('air',{keyPath:'id'}); r.onsuccess = ()=> res(r.result); r.onerror = ()=> rej(r.error); }catch(e){ rej(e); } }); }
+async function dbAll(){ const db = await idb(); return new Promise((res,rej)=>{ const q = db.transaction('air').objectStore('air').getAll(); q.onsuccess = ()=> res(q.result||[]); q.onerror = ()=> rej(q.error); }); }
+async function dbPut(rec){ const db = await idb(); return new Promise((res,rej)=>{ const q = db.transaction('air','readwrite').objectStore('air').put(rec); q.onsuccess = ()=> res(); q.onerror = ()=> rej(q.error); }); }
+async function dbDel(id){ const db = await idb(); return new Promise((res,rej)=>{ const q = db.transaction('air','readwrite').objectStore('air').delete(id); q.onsuccess = ()=> res(); q.onerror = ()=> rej(q.error); }); }
+
+async function loadSaved(){
+  try{ saved = await dbAll(); }catch(e){ persistent = false; saved = []; }
+  saved.sort((a,b)=> a.name.localeCompare(b.name));
+  renderSaved();
+}
+// first tap asks, second tap deletes; it goes back by itself after 4 seconds
+function deleteBtn(rec, short){
+  const b = document.createElement('button'); b.className='btn del'; const t0 = short ? '\u00d7' : 'Delete'; let t=0;
+  b.textContent = t0; b.setAttribute('aria-label','Delete '+rec.name);
+  b.onclick = ()=>{ if(t){ clearTimeout(t); t=0; deleteSaved(rec); return; }
+    b.classList.add('sure'); b.textContent = short ? 'Delete?' : 'Delete '+rec.name+'?';
+    t = setTimeout(()=>{ t=0; b.classList.remove('sure'); b.textContent=t0; }, 4000); };
+  return b;
+}
+// empty the screen and go back to the start page
+function clearChart(){
+  loadToken++; IMG_W = IMG_H = 0; PIX = INV = null; DAY = false; PX_PER_M = null; curSrc = curName = ''; isSample = false;
+  pts = []; sel = -1; mode = 'measure'; tmp = {}; calib = null; calibOn = false; pendingNames = false;
+  img.removeAttribute('src'); img.style.width = img.style.height = '0'; $('calibBar').hidden = true; $('nameBar').hidden = true; $('airName').value = '';
+  setHint(''); openSheet(false); $('landing').hidden = false; updateScaleText(); updateSub(); render(); renderChips(); readout();
+}
+function renderSaved(){
+  $('airCount').textContent = `(${saved.length} of ${MAX_AIR})`;
+  const list = $('airList'); list.innerHTML='';
+  saved.forEach(rec=>{
+    const row = document.createElement('div'); row.className='air-row';
+    const nm = document.createElement('span'); nm.className='nm'; nm.textContent = rec.name;
+    const d = document.createElement('span'); d.className='d'; d.textContent = rec.pts.length+' start points';
+    const open = document.createElement('button'); open.className='btn primary'; open.textContent='Open'; open.onclick = ()=> openSaved(rec);
+    const del = deleteBtn(rec, false);
+    row.append(nm,d,open,del); list.appendChild(row);
+  });
+  const ls = $('landSaved'); ls.innerHTML='';
+  saved.forEach(rec=>{ const b=document.createElement('button'); b.className='btn primary'; b.style.fontSize='14px'; b.style.padding='11px 18px'; b.textContent = rec.name; b.onclick = ()=> openSaved(rec); const w=document.createElement('span'); w.className='airpill'; w.append(b, deleteBtn(rec, true)); ls.appendChild(w); });
+  $('airSave').disabled = false;
+  $('airMsg').textContent = persistent ? '' : 'This browser did not allow saving, so airports are kept only until you close the page.';
+}
+function openSaved(rec){ openAir(false); loadSrc(rec.img, false, rec); }
+async function deleteSaved(rec){
+  let ok = true;
+  if(persistent) try{ await dbDel(rec.id); }catch(e){ ok = false; }
+  if(!ok){ $('airMsg').textContent = rec.name+' could not be deleted. Try again.'; return; }
+  saved = saved.filter(r=>r.id!==rec.id); renderSaved();
+  if(curName===rec.name) clearChart();
+  $('airMsg').textContent = rec.name+' deleted.';
+}
+function buildRecord(name){
+  // re-encode as JPEG, at most 2400 px on the long side, so four airports stay small
+  const f = Math.min(1, 2400/Math.max(IMG_W,IMG_H));
+  const c = document.createElement('canvas'); c.width = Math.round(IMG_W*f); c.height = Math.round(IMG_H*f);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return { id:name.toUpperCase(), name:name.toUpperCase(), saved:Date.now(), img:c.toDataURL('image/jpeg',0.82),
+    pxPerM: PX_PER_M*f, calib: calib ? { a:{x:calib.a.x*f,y:calib.a.y*f}, b:{x:calib.b.x*f,y:calib.b.y*f}, value:calib.value, unit:calib.unit } : null, pts: pts.map(p=>({ name:p.name, x:p.x*f, y:p.y*f, ang:p.ang, kind:p.kind })) };
+}
+$('airSave').onclick = async ()=>{
+  const msg = $('airMsg'); const name = $('airName').value.trim();
+  if(!IMG_W){ msg.textContent = 'Open or upload a chart first.'; return; }
+  if(!name){ msg.textContent = 'Type the airport name first.'; return; }
+  if(!PX_PER_M || !pts.length){ msg.textContent = 'This chart needs a scale and at least one runway start point before it can be saved. Use Fix.'; return; }
+  const id = name.toUpperCase();
+  if(!saved.some(r=>r.id===id) && saved.length>=MAX_AIR){ msg.textContent = `You already have ${MAX_AIR} airports saved. Delete one to save another.`; return; }
+  const rec = buildRecord(name);
+  try{ await dbPut(rec); persistent = true; }catch(e){ persistent = false; }
+  saved = saved.filter(r=>r.id!==rec.id).concat(rec); saved.sort((a,b)=>a.name.localeCompare(b.name));
+  curName = rec.name; updateSub(); renderSaved();
+  msg.textContent = persistent ? `${rec.name} saved on this device.` : 'Saved for this visit only: this browser blocked storage.';
+};
+function openAir(open){ $('airSheet').hidden = !open; if(open){ $('sheet').hidden = true; $('airClear').hidden = !IMG_W; } }
+$('airBtn').onclick = ()=>{ openAir($('airSheet').hidden); if(!$('airSheet').hidden && curName) $('airName').value = curName; };
+$('airClose').onclick = ()=> openAir(false);
+$('airClear').onclick = ()=>{ openAir(false); clearChart(); };
+loadSaved();
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+// ---------- reading the chart with Claude ----------
+function sampleFn(){ return (window.claude && window.claude.use) ? window.claude.use('sample').catch(()=>null) : Promise.resolve(null); }
+
+function annotatedBlob(){
+  const S = Math.min(1, Math.sqrt(1.15e6/(IMG_W*IMG_H)));
+  const w = Math.round(IMG_W*S), h = Math.round(IMG_H*S);
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const x = c.getContext('2d'); x.drawImage(img,0,0,w,h);
+  const r = Math.max(11, Math.round(Math.max(w,h)*0.011));
+  x.font = `bold ${Math.round(r*1.25)}px sans-serif`; x.textAlign='center'; x.textBaseline='middle';
+  pts.forEach((p,i)=>{
+    const px=p.x*S, py=p.y*S;
+    x.beginPath(); x.arc(px,py,r,0,7); x.fillStyle='#FFE600'; x.fill(); x.lineWidth=2; x.strokeStyle='#000'; x.stroke();
+    x.fillStyle='#000'; x.fillText(String(i+1), px, py+1);
+  });
+  return new Promise(res=> c.toBlob(res,'image/jpeg',0.9));
+}
+
+async function readWithClaude(token){
+  if(!pts.length){ setHint('No runways found automatically. Open Fix to add a start point, then tap Scale.', true); if(!PX_PER_M) openCalib(true); return; }
+  const sample = await sampleFn();
+  if(!sample){ setHint('Found '+pts.length+' runway start points. Tap Scale and put the blue ruler on the chart scale bar. Runway numbers are worked out from the runway direction (L, C and R are a guess); rename in Fix if needed (for example 36C).', true); if(!askNames() && !PX_PER_M) openCalib(true); return; }
+  setHint('Reading the runway numbers and scale bar\u2026');
+  try{
+    const blob = await annotatedBlob();
+    const prompt = `This is a screenshot of an airport ground chart (north is up). I drew yellow numbered circles on it. Each circle is a start point on a runway: a displaced-threshold line or a runway end.
+
+Do three things.
+1. For every numbered circle give the runway designator of that end, as printed on the chart, for example "17", "35", "12R", "30L". Designators are printed near the runway ends, often in circles or with a heading. A circle at one end of a runway has that end's designator, and the circle at the other end of the same runway has the reciprocal designator (differs by 18, L and R swap, C stays C). If a circle is not on a real runway, use null. Read the number printed in the circle next to the runway end; do not work it out from the direction, because many airports (especially in the USA) renumber parallel runways, for example 08L, 08R and 09 can all point the same way. Ignore taxiways, aprons and buildings. A runway drawn inside an inset is still a runway: name it from its printed circle.
+2. Find the graphic distance scale bar. Give its bounding box as fractions of the image width and height [left, top, right, bottom], tight around the bar and its tick marks. If there are two bars (metres and feet), the box covers both. For each bar give its unit ("m", "ft", "NM" or "km") and the number printed at its far right end.
+
+3. For every numbered circle on a runway also give the runway's printed length in metres as "length_m": it is usually printed along the runway (for example "3048 G 46" means 3048 m long, 46 m wide), or it is the runway's value in the TORA table. Convert from feet if only feet are printed. Use null if you cannot find it.
+
+Reply with only JSON in this shape:
+{"markers":[{"id":1,"designator":"17","length_m":4335},{"id":2,"designator":null,"length_m":null}],"scale":{"box":[0.1,0.8,0.3,0.9],"bars":[{"unit":"m","end_value":1000},{"unit":"ft","end_value":3000}]}}
+Use "scale":null if there is no scale bar.`;
+    const out = await sample.json(prompt, { images:[blob], modelTier:'default' });
+    if(token!==loadToken) return;
+    applyReading(out);
+  }catch(e){
+    if(token!==loadToken) return;
+    const code = e && e.code;
+    setHint((code==='not_granted' ? 'Claude was not allowed to read the chart.' : 'Could not read the chart with Claude ('+(code||'error')+').')+' The start points were found: tap Scale, put the blue ruler on the scale bar, and rename the points in Fix if you want.', true);
+    if(!askNames() && !PX_PER_M) openCalib(true);
+  }
+}
+
+function applyReading(out){
+  const names = {};
+  const lens = {};
+  (out && out.markers || []).forEach(m=>{ names[m.id] = m.designator; if(+m.length_m>300 && +m.length_m<6000) lens[m.id] = +m.length_m; });
+  const keep = [];
+  pts.forEach((p,i)=>{
+    const d = names[i+1];
+    if(d===null || d===undefined || d==='') { if(p.kind==='manual') keep.push(p); return; }
+    p.name = String(d); if(lens[i+1]) p.printedLen = lens[i+1]; keep.push(p);
+  });
+  keep.forEach(p=>{ p.sure=true; });
+  pts = keep; sel = -1;
+  // sort by designator number then letter
+  pts.sort((a,b)=> (parseInt(a.name)||99)-(parseInt(b.name)||99) || a.name.localeCompare(b.name));
+  let scaleMsg = '';
+  const sc = out && out.scale;
+  if(sc && sc.box && sc.bars && sc.bars.length){
+    const r = measureScale(sc.box, sc.bars);
+    if(r){ PX_PER_M = r.pxPerM; calib = r.cal; scaleMsg = ''; }
+    else scaleMsg = 'The scale bar could not be measured. Tap Scale and place the blue ruler on it.';
+  } else scaleMsg = 'No scale bar found. Tap Scale and place the blue ruler on it.';
+  if(scaleFromRunways()) scaleMsg = '';
+  updateScaleText(); renderChips(); render();
+  if(scaleMsg) setHint(scaleMsg, true);
+  else if(!pts.length) setHint('No runways recognised. Open Fix to add a start point.', true);
+  else { setHint('Tap a runway below, then drag the amber handle to the exit.'); if(pts.length===1) selectPoint(0,true); }
+  if(!PX_PER_M) openCalib(true);
+}
+
+// find horizontal bright runs (the scale bar baselines) inside the box Claude gave
+function measureScale(box, bars){
+  const k = Math.max(IMG_W,IMG_H)/2388;
+  const padX = 0.04*IMG_W, padY = 0.02*IMG_H;
+  const x0 = Math.max(0, Math.floor(box[0]*IMG_W - padX)), x1 = Math.min(IMG_W-1, Math.ceil(box[2]*IMG_W + padX));
+  const y0 = Math.max(0, Math.floor(box[1]*IMG_H - padY)), y1 = Math.min(IMG_H-1, Math.ceil(box[3]*IMG_H + padY));
+  // bright = clearly lighter than the chart background around the bar
+  const samples=[]; for(let y=y0;y<=y1;y+=3) for(let x=x0;x<=x1;x+=3){ const o=(y*IMG_W+x)*4; samples.push(0.3*INV[o]+0.59*INV[o+1]+0.11*INV[o+2]); }
+  samples.sort((p,q)=>p-q); const THR = samples[Math.floor(samples.length*0.5)] + 32;
+  const minLen = 60*k, rows = [];
+  for(let y=y0;y<=y1;y++){
+    let rs=-1, last=-1;
+    for(let x=x0;x<=x1+1;x++){
+      let bright=false;
+      if(x<=x1){ const o=(y*IMG_W+x)*4; bright = (0.3*INV[o]+0.59*INV[o+1]+0.11*INV[o+2]) > THR; }
+      if(bright){ if(rs<0) rs=x; last=x; }
+      else if(rs>=0 && (x-last)>2){ if(last-rs>=minLen) rows.push({y, a:rs, b:last, len:last-rs}); rs=-1; }
+    }
+  }
+  // cluster rows into distinct bars
+  rows.sort((p,q)=>p.y-q.y);
+  const clusters = [];
+  rows.forEach(r=>{
+    const c = clusters.find(c=> Math.abs(c.y-r.y)<=4 && Math.abs(c.a-r.a)<25*k);
+    if(c){ if(r.len>c.len){ c.a=r.a; c.b=r.b; c.len=r.len; } c.y=r.y; } else clusters.push({...r});
+  });
+  // the bar fills about the width of the box Claude drew; frame lines and stray strokes do not
+  const boxW = (box[2]-box[0])*IMG_W;
+  const okc = clusters.filter(c=> c.len <= boxW*1.2 && c.len >= boxW*0.4 && c.a > x0+1 && c.b < x1-1);   // a line running into the edge of the search area is a frame line, not the bar
+  okc.sort((p,q)=>q.len-p.len);
+  const runs = okc.slice(0,4);
+  if(!runs.length) return null;
+  const F = {m:1, ft:0.3048, NM:1852, km:1000};
+  const bs = bars.filter(b=>F[b.unit] && +b.end_value>0).slice(0,2);
+  if(!bs.length) return null;
+  const metres = (b)=> +b.end_value*F[b.unit];
+  let pxPerM, used = [];
+  if(bs.length===1){
+    pxPerM = runs[0].len/metres(bs[0]); used=[runs[0]];
+  } else {
+    // two bars (for example metres and feet): find the pair of lines whose scales agree
+    let best = null;
+    for(let i=0;i<runs.length;i++) for(let j=0;j<runs.length;j++){
+      if(i===j) continue;
+      const s0 = runs[i].len/metres(bs[0]), s1 = runs[j].len/metres(bs[1]);
+      const d = Math.abs(s0-s1)/Math.max(s0,s1);
+      if(!best || d<best.d) best = {d, s:(s0+s1)/2, used:[runs[i],runs[j]]};
+    }
+    if(best && best.d <= 0.05){ pxPerM = best.s; used = best.used; }
+    else {                       // only one line was found: the longest line is the longest bar
+      const longest = bs.reduce((p,q)=> metres(q)>metres(p)?q:p);
+      pxPerM = runs[0].len/metres(longest); used = [runs[0]];
+    }
+  }
+  const u0 = used[0];
+  const barFor = (bs.length===1) ? bs[0] : (used.length===2 ? bs[0] : bs.reduce((p,q)=> metres(q)>metres(p)?q:p));
+  return { pxPerM, cal:{ a:{x:u0.a,y:u0.y}, b:{x:u0.b,y:u0.y}, value:+barFor.end_value, unit:barFor.unit } };
+}
+
+// ---------- detection ----------
+function components(mask, w, h, minArea){
+  const lab = new Uint8Array(w*h), stack = new Int32Array(w*h), out = [];
+  for(let i=0;i<w*h;i++){
+    if(!mask[i] || lab[i]) continue;
+    let sp=0; stack[sp++]=i; lab[i]=1; const idx=[];
+    while(sp){
+      const j = stack[--sp]; idx.push(j);
+      const x = j%w, y = (j/w)|0;
+      for(let dy=-1;dy<=1;dy++){ const yy=y+dy; if(yy<0||yy>=h) continue;
+        for(let dx=-1;dx<=1;dx++){ const xx=x+dx; if(xx<0||xx>=w||(dx===0&&dy===0)) continue;
+          const k=yy*w+xx; if(mask[k] && !lab[k]){ lab[k]=1; stack[sp++]=k; } } }
+    }
+    if(idx.length>=minArea) out.push(idx);
+  }
+  return out;
+}
+function pca(idx, w){
+  let n=idx.length, mx=0, my=0;
+  for(const j of idx){ mx += j%w; my += (j/w)|0; }
+  mx/=n; my/=n; let sxx=0, syy=0, sxy=0;
+  for(const j of idx){ const dx=(j%w)-mx, dy=((j/w)|0)-my; sxx+=dx*dx; syy+=dy*dy; sxy+=dx*dy; }
+  sxx/=n; syy/=n; sxy/=n;
+  const tr=sxx+syy, det=sxx*syy-sxy*sxy, disc=Math.sqrt(Math.max(0,tr*tr/4-det));
+  const l1=tr/2+disc, l2=Math.max(0.01,tr/2-disc);
+  const ang = 0.5*Math.atan2(2*sxy, sxx-syy);
+  return { mx, my, L:Math.sqrt(12*l1), W:Math.sqrt(12*l2), ang };
+}
+function compass(dx, dy){
+  const b = (Math.atan2(dx, -dy)*180/Math.PI + 360) % 360;   // chart assumed north-up
+  return ['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];
+}
+
+function runDetect(silent){
+  $('detmsg').textContent = 'Detecting…';
+  return new Promise(resolve=>{ setTimeout(()=>{
+    try{
+      const found = detect();
+      pts = pts.filter(p=>p.kind==='manual').concat(found);
+      sel = -1;
+      if(isSample) pts.forEach(p=>{
+        let best=null, bd=40; SAMPLE_NAMES.forEach(s=>{ const d=Math.hypot(s.x-p.x,s.y-p.y); if(d<bd){bd=d;best=s;} });
+        if(best) p.name = best.n;
+      });
+      renderChips(); render();
+      const dt = found.filter(p=>p.kind==='DT').length;
+      $('detmsg').textContent = found.length
+        ? `Found ${found.length} start points: ${dt} at green displaced-threshold lines, ${found.length-dt} at runway ends. Check them on the chart and rename.`
+        : 'No runways found. Use "Add start point by hand".';
+      if(!silent && !found.length) setHint('Nothing detected. Add start points by hand.', true);
+    }catch(err){ $('detmsg').textContent = 'Detection failed: '+err.message; }
+    resolve();
+  }, 30); });
+}
+
+
+// scan the whole chart for circled runway labels: a thin ring around 2 or 3 big white glyphs (two digits and maybe a letter)
+const GW=8, GH=12;
+function glyphGrid(m,w,g){
+  const out=new Array(GW*GH).fill(0), cw=g.w/GW, ch=g.h/GH;
+  for(let cy=0;cy<GH;cy++) for(let cx=0;cx<GW;cx++){
+    let s=0,n=0; const xa=Math.floor(g.x0+cx*cw), xb=Math.max(xa+1,Math.floor(g.x0+(cx+1)*cw)), ya=Math.floor(g.y0+cy*ch), yb=Math.max(ya+1,Math.floor(g.y0+(cy+1)*ch));
+    for(let y=ya;y<yb;y++) for(let x=xa;x<xb;x++){ n++; if(m[y*w+x]) s++; }
+    out[cy*GW+cx] = n? Math.round(9*s/n) : 0;
+  }
+  return out;
+}
+
+// digit shapes learned from real charts (8 x 12 grids, 0-9 ink per cell, plus width/height)
+const DIGDB = [["0","005997200797599299700595995000999950009999500099995000999950009999500099995005955992579202999950",0.58],["8","005995200797599059900795999005950992099202999920079759929970059599500599997005975992299502999950",0.62],["0","005997200797599259700297995000999950009999500099995000999950009999500099997002990995579502999950",0.58],["8","005997200797599209900595099005950792079200999950079759925990059799500299997005990995579502999970",0.62],["1","000005970005999905999999999209999500099900000999000009990000099900000999000009990000099900000999",0.42],["2","005797500797579709900099595000990000009900000797000299900029970002995000079500000997555559999999",0.58],["0","005795200597599009900795999005959950059799500599995005999950059799500595599005950995299202799920",0.62],["9","009999500797599299700297995000999950009999700299999557990799959900000097000007920057997000995200",0.61],["2","009999000797999299700595995005950000059500000992000299700029970002995000099200009995555299999999",0.61],["6","000559500079952007920000097000009955995099975995997005999950009999500099597002970795579200599720",0.58],["2","027999505995579799700299552002990000059900005992000799700079970005995000099500009999999999999999",0.58],["6","000257500079972007950000097000009955575099999997997002999950009999500099995000990995579502799950",0.58],["2","009999005999999299500595992005950000059500005992000599700079970002995000099200009995555299999999",0.61],["7","999999999999999955555799000005950000599000029950000599000009970000599500005990000099900000995000",0.61],["3","099999990999999900000597000059700007990000099972000557970000029955200099995000990995579702799950",0.58],["0","005999200597599209900595099005979990009999900099999000999990009909900595099005950597599000599720",0.62],["1","000009990000999900599999999009999900099900000999000009990000099900000999000009990000099900000999",0.44],["6","000099000009990005970000999000009990000099999992999009959990009999900099999000959990099505999952",0.62],["1","000000990000999900599999999900999990009900000099000000990000009900000099000000990000009900000099",0.44],["6","000009900009999005955000999000009900000099999997999000999900009999000009990000999990009905999992",0.56],["3","999999990999999900000099000009920000999000099990000999950000009900000099990000999990009959955597",0.6],["4","000099900005999000059990000959900095099000950990099009905990599299999999099999990000099500000990",0.67],["3","999999959999999500000995000009900000990000099950000999950000099500000099990000999900009559999992",0.56],["4","000099900005999000079990009999900095999009929990999099909900999099999997999999950000999000009990",0.62],["3","999999990999999900000099000005920000999000099990000999990000009900000009999000099990009959995597",0.6],["6","000099900099990009990000595000009990999099999995999000999950009999000009990000999990009959955595",0.6],["1","000009990000999900599999999000999900009900000099000000990000009900000099000000990000009900000099",0.44],["8","009999900999999559900595999000950990099500999990099509959990009599900099999000999990099505599952",0.62],["3","999999990999999900000099000009920000999000099990000999990000009900000009999000099990009959995597",0.6],["6","000099900009990000990000059200000995999009999995099500995992009909900009099000990995009905975992",0.67],["1","000099990009999900999999995000990000009900000099000000990000009900000099000000990000009900000099",0.4],["8","099999959990099599900099999000999990009509999995099999959990009999000099990000999990009959955597",0.6],["1","000009990000999900599999999009999900099900000999000009990000099900000999000009990000099900000999",0.44],["7","999999999999999955555599000000950000099500005990000099000009990000099900009990000099900000999000",0.56],["3","099999999999999900000099000009950000999000099952000999990000009900000099990000999990009959995995",0.56],["6","000009000005999000575000099500000990000059999992999500999990009999900099099000990990009905999992",0.62],["1","000009990000999900099999559500990000009900000099000000990000009900000099000000990000009900000099",0.47],["8","009999900995099509950099099500990995009500999990009999900992009999900099999000990995009905975997",0.67],["3","999999959999999500000995000099900000990000099950000999950000009950000099990000999900009559999992",0.56],["5","099999999999999999900000990000009900999099955997990000990000009900000099999000999990009959999992",0.56],["0","009999000997599299900597990005999900059999000599990005999900059999000599990005995990079507999950",0.6],["9","009999000797599299900599990005999950059999900599999509990799979900000597000005950005595000995200",0.6],["0","005999000299599009920595099002970990009999900099999000999990009909900097099005950792079202799970",0.65],["9","005999000797797059900795995005959950059799700599999559990799779500000595000029900025992000997200",0.65],["1","000005990005599900799999599505999920059900000599000005990000059900000599000005990000059900000599",0.48],["0","027999200995299259900595995005959950059599500599995005979950059599500595599007950797599000579500",0.62],["0","027999500995579299700297995000999950009999500099995000999950009999500099997002970995579202799920",0.58],["8","027999200997599209900595599005950792299200999950099559929970059799500599997005970995599202799950",0.62],["0","009999500797599259900597995000999950009999500099995000999950009999500099995002990992079502999970",0.61],["8","005575200797599209900595099005950992079200999950079759925990059799500599997005995992079502999970",0.62],["2","005797500797579759900099595000990000029900000797000299700029970002995000079500000999555599999999",0.58],["8","005995200997799059900795999005950990099202999920079559709970059599500599995005975992299505999950",0.62],["2","027999700995579799700099595000990000029900000995000799700079970002995000099500005999999959999999",0.58],["6","000259000079970005970000099000009952552099999992999007979950059999500599599005950995599202799920",0.62],["2","027999505995599599500597992005970000059500005992000799200079920007970000599000009999999799999997",0.58],["7","999999999999999900000297000007920000597000029920000799000009950000599200007990000099900000995000",0.61],["2","009999005999999299500595992005950000059500000992000299700079970002995000099200009995555299999999",0.61],["6","000259000079950005970000099000009975795099977995999005979990059999900599599005950797599200599720",0.62]];
+function classifyDigit(g,a){
+  let best=null, sec=null;
+  for(const e of DIGDB){
+    let s=0; for(let i=0;i<g.length;i++) s+=Math.abs(g[i]-(+e[1][i])); const dd=s/(9*g.length)+0.5*Math.abs(a-e[2]);
+    if(!best||dd<best.dd){ if(best&&best.d!==e[0]) sec=best; best={d:e[0],dd}; }
+    else if(e[0]!==best.d && (!sec||dd<sec.dd)) sec={d:e[0],dd};
+  }
+  return { d:best.d, ok: best.dd<0.17 && (!sec || sec.dd>best.dd*1.5) };
+}
+const recipNum = n => ((n+17)%36)+1;
+function scanLabels(d, k){
+  const w=IMG_W, h=IMG_H, m=new Uint8Array(w*h);
+  for(let i=0,j=0;i<d.length;i+=4,j++){ if(0.3*d[i]+0.59*d[i+1]+0.11*d[i+2] > 165) m[j]=1; }
+  const comps = components(m,w,h,4).map(idx=>{ let a=1e9,b=1e9,c=-1,e=-1; for(const j of idx){ const x=j%w,y=(j/w)|0; if(x<a)a=x; if(x>c)c=x; if(y<b)b=y; if(y>e)e=y; } return {n:idx.length,x0:a,y0:b,x1:c,y1:e,w:c-a+1,h:e-b+1}; });
+  const gls = comps.filter(g=> g.h>=12*k && g.h<=44*k && g.w>=2*k && g.w<=34*k && g.n>=g.w*g.h*0.18).sort((u,v)=>u.x0-v.x0);
+  const lumAt=(x,y)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=w||y>=h) return 0; const o=(y*w+x)*4; return 0.3*d[o]+0.59*d[o+1]+0.11*d[o+2]; };
+  const used = new Set(), res=[];
+  for(let i=0;i<gls.length;i++){
+    if(used.has(i)) continue;
+    const row=[gls[i]], ids=[i];
+    for(let j=i+1;j<gls.length;j++){ const g=gls[j], pr=row[row.length-1];
+      if(g.x0-row[0].x1 > 6*row[0].h) break;
+      if(Math.abs(g.y0-row[0].y0)<=0.15*row[0].h+2*k && Math.abs(g.h-row[0].h)<=0.18*row[0].h+2*k && g.x0-pr.x1<=0.5*row[0].h && g.x0>pr.x1){ row.push(g); ids.push(j); } }
+    if(row.length<2||row.length>3) continue;
+    const gx0=row[0].x0, gx1=row[row.length-1].x1, gy0=row[0].y0, gy1=row[0].y1, gh0=gy1-gy0;
+    const cx=(gx0+gx1)/2, cy=(gy0+gy1)/2+0.15*gh0;
+    const ringHits=(rr,oy)=>{ let hit=0; for(let a=0;a<48;a++){ const th=a*Math.PI/24, px=cx+Math.cos(th)*rr, py=cy+oy+Math.sin(th)*rr;
+        let mx=0; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) mx=Math.max(mx,lumAt(px+dx,py+dy)); if(mx>95) hit++; } return hit; };
+    const lim = gh0>=14*k ? 27 : 20;
+    let ringOK=false;
+    for(let rr=gh0*0.95; rr<=gh0*1.9 && !ringOK; rr+=1) for(let oy=-0.3*gh0; oy<=0.3*gh0 && !ringOK; oy+=0.15*gh0){
+      if(ringHits(rr,oy)>=36 && ringHits(rr+0.22*gh0,oy)<=lim && ringHits(rr-0.22*gh0,oy)<=lim) ringOK=true;
+    }
+    if(!ringOK) continue;
+    ids.forEach(q=>used.add(q));
+    const o={cx,cy,gh:gh0,n:row.length,letter:null,digits:row.slice(0,2).map(g=>({g:glyphGrid(m,w,g),a:g.w/g.h}))};
+    if(row.length===3){
+      const g=row[2], gw=g.w, gh=g.h, cell=(xa,xb,ya,yb)=>{ let s=0,n=0; for(let y=Math.floor(ya*gh);y<Math.ceil(yb*gh);y++) for(let x=Math.floor(xa*gw);x<Math.ceil(xb*gw);x++){ n++; if(m[(g.y0+y)*w+(g.x0+x)]) s++; } return n? s/n : 0; };
+      const f={ T:cell(0,1,0,0.2), B:cell(0,1,0.8,1), MR:cell(0.55,1,0.35,0.65) };
+      o.f=f; o.letter = (f.T<0.5 && f.B>0.6) ? 'L' : (f.T>0.5 && f.B>0.5 && f.MR<0.35) ? 'C' : (f.T>0.5 && f.MR>0.35) ? 'R' : null;
+    }
+    res.push(o);
+  }
+  return res;
+}
+
+// read the length printed along a runway ("3202 G 61"): straighten the black band, find the glyph row, classify the first 4 digits
+function bandWords(rw, d){
+  const nx=-rw.uy, ny=rw.ux, hv=Math.max(5,Math.round(rw.W*0.5)+1), T=Math.round(rw.tmax-rw.tmin), Hh=hv*2+1;
+  if(T<40) return [];
+  const sw=T, sh=Hh, s=new Uint8Array(sw*sh);
+  for(let i=0;i<sw;i++){ const tt=rw.tmin+i; for(let j=0;j<sh;j++){ const vv=j-hv;
+    const x=Math.round(rw.cx+rw.ux*tt+nx*vv), y=Math.round(rw.cy+rw.uy*tt+ny*vv);
+    if(x<0||y<0||x>=IMG_W||y>=IMG_H) continue; const o=(y*IMG_W+x)*4; s[j*sw+i]=0.3*d[o]+0.59*d[o+1]+0.11*d[o+2]; } }
+  const m=new Uint8Array(sw*sh); for(let i=0;i<m.length;i++) m[i]= s[i]>110?1:0;
+  const comps=components(m,sw,sh,5).map(idx=>{ let a=1e9,b=1e9,c=-1,e=-1; for(const j of idx){ const x=j%sw,y=(j/sw)|0; if(x<a)a=x; if(x>c)c=x; if(y<b)b=y; if(y>e)e=y; } return {n:idx.length,x0:a,y0:b,x1:c,y1:e,w:c-a+1,h:e-b+1}; })
+    .filter(g=> g.h>=5 && g.h<=sh-2 && g.w<=g.h*1.2 && g.y0>0 && g.y1<sh-1).sort((p,q)=>p.x0-q.x0);
+  const words=[]; let cur=[];
+  for(const g of comps){
+    const pr=cur[cur.length-1];
+    if(pr && Math.abs(g.h-pr.h)<=Math.max(2,pr.h*0.2) && Math.abs(g.y0-pr.y0)<=Math.max(2,pr.h*0.2) && g.x0-pr.x1<=pr.h*0.9) cur.push(g);
+    else { if(cur.length>=4) words.push(cur); cur=[g]; }
+  }
+  if(cur.length>=4) words.push(cur);
+  const tightRun = w=>{ let best=1, run=1; for(let i=1;i<w.length;i++){ if(w[i].x0-w[i-1].x1 <= 0.3*w[0].h){ run++; best=Math.max(best,run); } else run=1; } return best; };
+  return words.map(w=>({ x:w[0].x0, n:w.length, tight:tightRun(w), h:w[0].h, digits:w.slice(0,4).map(g=>({g:glyphGrid(m,sw,g),a:g.w/g.h})) }));
+}
+function detect(){
+  const cv = document.createElement('canvas'); cv.width=IMG_W; cv.height=IMG_H;
+  const ctx = cv.getContext('2d', {willReadFrequently:true}); ctx.drawImage(img,0,0);
+  const d = ctx.getImageData(0,0,IMG_W,IMG_H).data;
+  const day = isDayChart(d), dr = day ? runwayPicture(d) : d;   // dr: picture used to find the runways
+  const k = Math.max(IMG_W,IMG_H)/2388;           // sizes below were tuned on a 2388 px wide screenshot
+
+  // 1. green displaced-threshold lines
+  const gm = new Uint8Array(IMG_W*IMG_H);
+  for(let i=0,j=0;i<d.length;i+=4,j++){ const r=d[i],g=d[i+1],b=d[i+2]; if(g>r+25 && g>b+15 && g>70 && g<210) gm[j]=1; }
+  const greens = [];
+  for(const idx of components(gm,IMG_W,IMG_H,Math.max(30,60*k*k))){
+    if(idx.length > 900*k*k) continue;
+    const s = pca(idx,IMG_W);
+    if(s.L >= 16*k && s.L/s.W >= 2.6) greens.push({x:s.mx, y:s.my, L:s.L, ang:s.ang});
+  }
+
+  // 2. runways: long, thin, near-black bands (half resolution)
+  const hw = IMG_W>>1, hh = IMG_H>>1, dm = new Uint8Array(hw*hh);
+  for(let y=0;y<hh;y++) for(let x=0;x<hw;x++){
+    let s=0; for(let dy=0;dy<2;dy++) for(let dx=0;dx<2;dx++){ const o=((y*2+dy)*IMG_W+(x*2+dx))*4; s += dr[o]+dr[o+1]+dr[o+2]; }
+    if(s/12 < 22) dm[y*hw+x]=1;
+  }
+  // thin dark pieces; a runway can be cut into several pieces by crossing taxiways
+  let cands = [];
+  for(const idx of components(dm,hw,hh,Math.max(120,120*k*k))){
+    const s = pca(idx,hw), L=s.L*2, W=s.W*2;
+    if(L/W < 8 || L < 0.07*IMG_W) continue;
+    cands.push({ idx, ang:s.ang, cx:s.mx*2, cy:s.my*2, L, W });
+  }
+  // merge pieces that lie on the same line
+  const par = cands.map((_,i)=>i); const fnd = i=> par[i]===i ? i : (par[i]=fnd(par[i]));
+  const angDiff = (a,b)=>{ let d = Math.abs(a-b)%Math.PI; return Math.min(d, Math.PI-d); };
+  for(let i=0;i<cands.length;i++) for(let j=i+1;j<cands.length;j++){
+    const a=cands[i], b=cands[j];
+    if(angDiff(a.ang,b.ang) > 3*Math.PI/180) continue;
+    const ux=Math.cos(a.ang), uy=Math.sin(a.ang), dx=b.cx-a.cx, dy=b.cy-a.cy;
+    const perp=Math.abs(-dx*uy+dy*ux), along=Math.abs(dx*ux+dy*uy);
+    if(perp < Math.max(a.W,b.W) + 6*k && along-(a.L+b.L)/2 < 0.12*IMG_W) par[fnd(j)] = fnd(i);
+  }
+  const groups = {};
+  cands.forEach((c,i)=>{ (groups[fnd(i)] = groups[fnd(i)] || []).push(c); });
+  const runways = [];
+  for(const key in groups){
+    const idx = [].concat(...groups[key].map(g=>g.idx));
+    const s = pca(idx,hw), L=s.L*2, W=s.W*2;
+    if(L/W < 12) continue;
+    const ux=Math.cos(s.ang), uy=Math.sin(s.ang);
+    let tmin=1e9, tmax=-1e9;
+    for(const j of idx){ const t=((j%hw)-s.mx)*ux + (((j/hw)|0)-s.my)*uy; if(t<tmin)tmin=t; if(t>tmax)tmax=t; }
+    runways.push({ cx:s.mx*2, cy:s.my*2, ux, uy, tmin:tmin*2, tmax:tmax*2, L, W });
+  }
+  // follow each runway along its own line across small gaps (hot-spot marks, crossing taxiway symbols)
+  const isDark = (x,y)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=IMG_W||y>=IMG_H) return false; const o=(y*IMG_W+x)*4; return (dr[o]+dr[o+1]+dr[o+2])/3 < 22; };
+  for(const rw of runways){
+    const nx=-rw.uy, ny=rw.ux, half=Math.max(4, rw.W/2+2);
+    for(const dir of [+1,-1]){
+      let t = dir>0 ? rw.tmax : rw.tmin, off=0, last=t, gap=0;
+      const lim = 40*k;
+      for(let step=0; step<1500 && gap<lim; step++){
+        t += dir*2;
+        const px = rw.cx + rw.ux*t, py = rw.cy + rw.uy*t;
+        let sum=0, n=0;
+        for(let o=-half; o<=half; o+=1){ if(isDark(px+nx*(off+o), py+ny*(off+o))){ sum+=o; n++; } }
+        if(n >= rw.W*0.7){ off += sum/n*0.5; last=t; gap=0; } else gap+=2;
+      }
+      if(dir>0) rw.tmax = last; else rw.tmin = last;
+    }
+    rw.L = rw.tmax - rw.tmin;
+  }
+  const maxW = Math.max(0, ...runways.filter(r=>r.L>=0.22*IMG_W).map(r=>r.W));
+  // runway test: long enough, or long enough with a green line beside it
+  const near = (rw,g)=>{ const dx=g.x-rw.cx, dy=g.y-rw.cy; const t=dx*rw.ux+dy*rw.uy, c=Math.abs(-dx*rw.uy+dy*rw.ux);
+    const across = Math.abs(Math.cos(g.ang)*rw.ux + Math.sin(g.ang)*rw.uy) < 0.45;
+    return { t, c, ok: (!day || across) && c < Math.max(18*k, rw.W*0.8) && t>rw.tmin-40*k && t<rw.tmax+40*k }; };
+  const keep = runways.filter(rw=>{
+    const hasGreen = greens.some(g=>near(rw,g).ok);
+    const sameW = maxW>0 && rw.W>=maxW*0.75 && rw.W<=maxW*1.33;
+    return rw.L >= (hasGreen ? 0.2 : sameW ? 0.12 : 0.22)*IMG_W;
+  }).filter(rw=> !bandWords(rw,d).some(w=>w.tight>=6));   // a long run of tight letters (CONCOURSE, TERMINAL) means a building, not a runway
+
+  // 3. start points: green line at an end if there is one, otherwise the runway end
+  const out = [];
+  keep.sort((a,b)=>a.cy-b.cy).forEach((rw,ri)=>{
+    const gs = greens.map(g=>({g, n:near(rw,g)})).filter(o=>o.n.ok);
+    const ends = [ {t:rw.tmin, dir:+1, key:'a'}, {t:rw.tmax, dir:-1, key:'b'} ];
+    ends.forEach(e=>{
+      const mine = gs.filter(o=> Math.abs(o.n.t-e.t) < Math.abs(o.n.t-(e.key==='a'?rw.tmax:rw.tmin)) )
+                     .sort((p,q)=> Math.abs(p.n.t-e.t)-Math.abs(q.n.t-e.t));
+      const ang = Math.atan2(rw.uy*e.dir, rw.ux*e.dir);   // pointing into the runway
+      if(mine.length){
+        const o = mine[0];
+        const x = rw.cx + rw.ux*o.n.t, y = rw.cy + rw.uy*o.n.t;
+        out.push({ name:`R${ri+1} ${compass(x-rw.cx,y-rw.cy)}`, x, y, ang, kind:'DT', rwL:rw.tmax-rw.tmin, ra:{x:rw.cx+rw.ux*rw.tmin,y:rw.cy+rw.uy*rw.tmin}, rb:{x:rw.cx+rw.ux*rw.tmax,y:rw.cy+rw.uy*rw.tmax} });
+      } else {
+        const x = rw.cx + rw.ux*e.t, y = rw.cy + rw.uy*e.t;
+        out.push({ name:`R${ri+1} ${compass(x-rw.cx,y-rw.cy)}`, x, y, ang, kind:'end', rwL:rw.tmax-rw.tmin, ra:{x:rw.cx+rw.ux*rw.tmin,y:rw.cy+rw.uy*rw.tmin}, rb:{x:rw.cx+rw.ux*rw.tmax,y:rw.cy+rw.uy*rw.tmax} });
+      }
+    });
+  });
+  const labs = scanLabels(day ? negative(d) : d, k);
+  window.__labs = labs;
+  const angD=(a,b)=>{ const x=Math.abs(a-b)%360; return Math.min(x,360-x); };
+  labs.forEach(l=>{ const dg=l.digits.map(x=>classifyDigit(x.g,x.a)); l.base=dg.map(x=>x.d).join(''); l.number=parseInt(l.base,10); l.ok = dg.every(x=>x.ok) && l.number>=1 && l.number<=36 && (l.n===2 || !!l.letter); });
+  out.forEach((p,i)=>{ p.i=i; p.lab=null; const h=(Math.atan2(Math.cos(p.ang), -Math.sin(p.ang))*180/Math.PI+360)%360; p.hdg=h; });
+  // pair each start point with the printed label that is near it and agrees with its direction (renumbered runways differ by a few degrees at most)
+  { const prs=[]; out.forEach(p=> labs.forEach(l=>{ const dd=Math.hypot(l.cx-p.x,l.cy-p.y);
+      if(l.ok && dd<=Math.max(150*k,10.5*l.gh) && angD(l.number*10,p.hdg)<=22) prs.push({p,l,dd}); }));
+    prs.sort((a,b)=>a.dd-b.dd); const usedL=new Set();
+    prs.forEach(o=>{ if(o.p.lab||usedL.has(o.l)) return; usedL.add(o.l); o.p.lab=Object.assign({dist:o.dd},o.l); }); }
+  // runway numbers from the runway direction (chart is MAG UP): heading rounded to 10 degrees
+  out.forEach(p=>{ const h=(Math.atan2(Math.cos(p.ang), -Math.sin(p.ang))*180/Math.PI+360)%360; p.num = (Math.round(h/10)%36)||36; p.hdg=h; });
+  const two = n=> String(n).padStart(2,'0'), flip = {L:'R',R:'L',C:'C'};
+  // 1. ends whose printed circle label was found: number and letter come from the label
+  out.forEach(p=>{ if(!p.lab) return; p.number=p.lab.number; p.name=p.lab.base+(p.lab.n===3?p.lab.letter:''); p.sure=true; });
+  // 2. the other end of the same runway: reciprocal number (+18) and the opposite letter
+  out.forEach((p,i)=>{ if(p.sure && p.number){ const q=out[i^1]; if(q && !q.lab){ const m=/([LCR])$/.exec(p.name); const n2=recipNum(p.number);
+      q.name = two(n2)+(m?flip[m[1]]:''); q.number=n2; q.lab={inferred:true}; q.sure=true; } } });
+  // 3. the rest: left/right from where the runways lie; ends that repeat a labelled number get a ? (often an inset)
+  const doneNums = new Set(out.filter(p=>p.lab).map(p=>p.number||p.num));
+  const rest = out.filter(p=>!p.lab);
+  out.forEach(p=>{ if(!p.lab && doneNums.has(p.number||p.num)){ p.name = two(p.num)+'?'; p.lab={dup:true}; } });   // same number as a labelled end: probably an inset, check it
+  const byNum = {};
+  out.filter(p=>!p.lab).forEach(p=>{ (byNum[p.num]=byNum[p.num]||[]).push(p); });
+  for(const key in byNum){
+    const g = byNum[key];
+    if(g.length===1){ g[0].name = two(key); continue; }
+    g.sort((p,q)=> (q.x*Math.sin(q.ang)-q.y*Math.cos(q.ang)) - (p.x*Math.sin(p.ang)-p.y*Math.cos(p.ang)));
+    const sfx = g.length===2 ? ['L','R'] : g.length===3 ? ['L','C','R'] : g.map((_,i)=>String(i+1));
+    g.forEach((p,i)=>{ p.name = two(key)+sfx[i]; });
+  }
+  window.__bw = keep.map(rw=>bandWords(rw,d));
+  window.__dbg = {labs:out.map(p=>p.lab), greens, runways, keep, cands:cands.map(c=>({cx:c.cx,cy:c.cy,L:c.L,W:c.W,ang:c.ang}))};
+  return out;
+}
+
+render(); renderChips();
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
+</body></html>
