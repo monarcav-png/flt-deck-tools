@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Crosswind">
-<link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="apple-touch-icon" href="crosswind-180.png?v=1">
-<link rel="icon" type="image/png" href="crosswind-192.png?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="crosswind-180.png?v=2">
+<link rel="icon" type="image/png" href="crosswind-192.png?v=2">
 <style>
 @font-face{font-family:B612;font-weight:400;font-display:swap;src:url(fonts/b612-400.woff2) format("woff2")}
 @font-face{font-family:B612;font-weight:700;font-display:swap;src:url(fonts/b612-700.woff2) format("woff2")}
@@ -86,19 +86,20 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .add button,.pst button{min-height:44px;padding:0 14px;border:1px solid #3a4150;border-radius:10px;background:var(--key)}
 input:focus,textarea:focus{outline:2px solid var(--x)}
 #say{margin:0;font-size:14px;line-height:1.35;color:var(--mut)}#say.bad{color:var(--t)}
-#wl{flex:1 1 0;min-height:0;overflow-y:auto;display:grid;gap:6px;align-content:start;overscroll-behavior:contain}
-.a{background:#0d1016;border:1px solid #232936;border-radius:12px}.a.o{border-color:#59627a}
-.a>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;width:100%;padding:7px 12px 8px;text-align:left;background:none;border:0;align-items:baseline}
-.a .ic{font-weight:700;font-size:20px}.a .ct{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.a .wd{font-weight:700;font-size:19px;white-space:nowrap}
-.a .l2{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#c9cfda}.a .ag{color:var(--mut);white-space:nowrap}.a .ag.old{color:var(--t)}
-.a .l3{grid-column:1/-1;font-size:14px;color:var(--mut)}.a .l3 b{color:var(--x)}.a .l3 b.hw{color:var(--h)}.a .l3 b.tw{color:var(--t)}.a .l3 b.no,.chips .no b{color:var(--bad)!important}
-.more{padding:2px 12px 12px}.more p{margin:8px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.more .k{color:var(--mut);font-size:13px;margin-bottom:5px}.more .taf{white-space:pre-line}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.chips button{min-height:54px;background:var(--key);border:1px solid #3a4150;border-radius:10px;font-size:13px;line-height:1.25;color:var(--mut)}.chips button b{display:block;color:var(--fg);font-size:17px}.chips .no{border-color:var(--badf)}
+#wl{flex:1 1 0;min-height:0;overflow-y:auto;display:grid;grid-auto-rows:max-content;gap:5px;align-content:start;overscroll-behavior:contain}
+.sw{position:relative;overflow:hidden;border-radius:12px;touch-action:pan-y}.sw::before{content:'Remove';position:absolute;inset:1px;border-radius:12px;background:#b3322b;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;visibility:hidden}.sw.go::before{visibility:visible}
+.a{position:relative;background:#0d1016;border:1px solid #232936;border-radius:12px;-webkit-user-select:none;user-select:none}.a.o{border-color:#59627a}.a.back{transition:transform .18s ease-out}
+#say button{background:none;border:0;color:var(--x);text-decoration:underline;text-underline-offset:3px;padding:8px 6px;margin:-8px 0}
+.a>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;width:100%;padding:4px 11px 6px;text-align:left;background:none;border:0;align-items:baseline}
+.a .ic{font-weight:700;font-size:18px}.a .ct{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.a .wd{font-weight:700;font-size:17px;white-space:nowrap}
+.a .l2{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.3;color:#c9cfda}.a .ag{color:var(--mut);white-space:nowrap}.a .ag.old{color:var(--t)}
+.a .l3{grid-column:1/-1;font-size:13px;line-height:1.3;color:var(--mut)}.a .l3 b{color:var(--x)}.a .l3 b.hw{color:var(--h)}.a .l3 b.tw{color:var(--t)}.a .l3 b.no,.chips .no b{color:var(--bad)!important}
+.more{padding:3px 11px 10px}.more p{margin:8px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.more .k{color:var(--mut);font-size:13px;margin-bottom:5px}.more .taf{white-space:pre-line}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:5px}.chips button{min-height:44px;background:var(--key);border:1px solid #3a4150;border-radius:8px;font-size:12px;line-height:1.2;color:var(--mut);white-space:nowrap}.chips button b{display:block;color:var(--fg);font-size:15px}.chips i{font-style:normal;color:var(--x)}.chips .hw{color:var(--h)}.chips .tw{color:var(--t)}.chips .no{border-color:var(--badf)}
 .rs{background:none;border:0;color:var(--x);text-decoration:underline;text-underline-offset:3px;padding:8px 4px;margin:-8px 0}
-.rm{margin-top:10px;min-height:40px;border:1px solid var(--badf);border-radius:10px;background:none;color:var(--bad);padding:0 16px;font-size:14px}
 .pst textarea{width:100%;height:110px;font:14px/1.4 B612,sans-serif;font-size:16px;color:var(--fg);background:#0d1016;border:1px solid #2f3542;border-radius:10px;padding:10px;display:block;margin-bottom:6px}
 .src{margin:0;font-size:12.5px;line-height:1.35;color:var(--mut)}
-@media (min-width:600px) and (min-height:600px){.flipbtn{min-height:40px;font-size:16px;padding:0 18px}.bk{gap:12px}.bk h1{font-size:30px}.bh button{min-height:46px}.a>button{padding:11px 18px 12px}.a .ic{font-size:26px}.a .wd{font-size:24px}.a .ct,.a .l2,.a .l3{font-size:17px}.more{padding:2px 18px 16px}.more p{font-size:16px}.chips{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.chips button b{font-size:20px}.chips button{font-size:15px}#say{font-size:16px}}
+@media (min-width:600px) and (min-height:600px){.flipbtn{min-height:40px;font-size:16px;padding:0 18px}.bk{gap:12px}.bk h1{font-size:30px}.bh button{min-height:46px}.a>button{padding:7px 16px 9px}.a .ic{font-size:23px}.a .wd{font-size:21px}.a .ct,.a .l2,.a .l3{font-size:16px}.more{padding:2px 18px 16px}.more p{font-size:16px}.chips{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}.chips button{min-height:50px;font-size:14px}.chips button b{font-size:18px}#say{font-size:16px}}
 </style></head>
 <body><div class="w" id="front">
 <div class="top">
@@ -119,7 +120,7 @@ input:focus,textarea:focus{outline:2px solid var(--x)}
  <div class="pst" id="pst" hidden><textarea id="ptx" aria-label="METAR and TAF text" placeholder="Paste METAR and TAF text here, from the OFP or any briefing"></textarea><button id="pgo">Read weather</button></div>
  <p id="say" aria-live="polite"></p>
  <div id="wl"></div>
- <p class="src">METAR and TAF from MET Norway, METAR backup from VATSIM. Runway headings are open data and variation is calculated (WMM 2025): check your chart.</p>
+ <p class="src">METAR and TAF from MET Norway, METAR backup from VATSIM. Runway headings are open data and variation is calculated (WMM 2025): check your chart. Swipe an airport left to remove it.</p>
 </div>
 <script>
 (function(){
@@ -338,22 +339,23 @@ function vt(v){return Math.abs(v)+'°'+(v?v<0?' W':' E':'')}
 function setV(c,v){if(!AP[c])return;if(v===auto(c))delete X.v[c];else X.v[c]=v;wsv()}
 function age(t){var m=Math.round((Date.now()-t)/6e4);return m<1?'now':m<100?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
 function wl(){
+ if(sw)return; // not while a finger is moving a row
  $('addrow').hidden=X.l.length>=7;
  $('wl').innerHTML=X.l.map(function(c){
   var a=AP[c],m=X.m[c],o=m?dec(m.x):null,E=ends(c),h='',best=null;
   if(o&&o.s!=null){E.forEach(function(e){e.k=on(e,o,vr(c));if(!best||e.k.raw>best.k.raw+.01)best=e})}
-  h='<div class="a'+(openA===c?' o':'')+'"><button data-air="'+c+'" aria-expanded="'+(openA===c)+'"><span class="ic">'+c+'</span><span class="ct">'+esc(a?a.c:'')+'</span><span class="wd">'+(o&&o.s!=null?o.s===0?'calm':(o.vrb?'VRB':p3(o.d)+'°')+' '+o.s+(o.g?' G'+o.g:'')+' kt':'–')+'</span>';
+  h='<div class="sw" data-row="'+c+'"><div class="a'+(openA===c?' o':'')+'"><button data-air="'+c+'" aria-expanded="'+(openA===c)+'"><span class="ic">'+c+'</span><span class="ct">'+esc(a?a.c:'')+'</span><span class="wd">'+(o&&o.s!=null?o.s===0?'calm':(o.vrb?'VRB':p3(o.d)+'°')+' '+o.s+(o.g?' G'+o.g:'')+' kt':'–')+'</span>';
   h+='<span class="l2"><span>'+(o?esc([o.vis,o.wx.join(' '),o.cl.slice(0,2).join(' '),o.t,o.q].filter(Boolean).join(' · ')):'No METAR yet')+'</span>'+(m?'<span class="ag'+(Date.now()-m.at>54e5?' old':'')+'">'+age(m.at)+'</span>':'')+'</span>';
   if(best)h+='<span class="l3">'+(o.s===0?'Any runway':o.vrb?'Variable wind: up to <b>'+best.k.x+' kt</b> crosswind':'Best RWY '+p2(best.n)+best.sx+': <b class="'+(best.k.no?'no':'')+'">'+best.k.x+' kt</b> crosswind, '+(best.k.t?'<b class="tw">'+best.k.t+' kt</b> tailwind':'<b class="hw">'+best.k.h+' kt</b> headwind'))+'</span>';
   h+='</button>';
   if(openA===c){h+='<div class="more">';
-   if(best)h+='<p class="k">Tap a runway to put it on the wheel. Limit: RWYCC '+S.rc+(lim()?', '+lim()+' kt':', no value')+(o.g?', gust included':'')+'</p><div class="chips">'+E.map(function(e,i){return '<button data-use="'+c+'" data-i="'+i+'" class="'+(e.k.no?'no':'')+'"><b>'+p2(e.n)+e.sx+'</b>XW '+e.k.x+' · '+(e.k.t?'TW '+e.k.t:'HW '+e.k.h)+'</button>'}).join('')+'</div>';
-   else if(E.length)h+='<p class="k">Tap a runway to put its heading and variation on the wheel.</p><div class="chips">'+E.map(function(e,i){return '<button data-use="'+c+'" data-i="'+i+'"><b>'+p2(e.n)+e.sx+'</b>'+p3(e.h)+'°</button>'}).join('')+'</div>';
+   if(best)h+='<div class="chips">'+E.map(function(e,i){return '<button data-use="'+c+'" data-i="'+i+'" class="'+(e.k.no?'no':'')+'"><b>'+p2(e.n)+e.sx+'</b><i>XW'+e.k.x+'</i> '+(e.k.t?'<i class="tw">TW'+e.k.t:'<i class="hw">HW'+e.k.h)+'</i></button>'}).join('')+'</div>';
+   else if(E.length)h+='<div class="chips">'+E.map(function(e,i){return '<button data-use="'+c+'" data-i="'+i+'"><b>'+p2(e.n)+e.sx+'</b>'+p3(e.h)+'°</button>'}).join('')+'</div>';
    if(m)h+='<p>'+esc(m.x)+'</p>';
    h+=X.t[c]?'<p class="taf">TAF '+esc(X.t[c].x).replace(/ (?=(?:FM\d{6}|BECMG|TEMPO|INTER|PROB\d\d)\b)/g,'\n').replace(/(PROB\d\d)\n(TEMPO|INTER)/g,'$1 $2')+'</p>':'<p class="k">No TAF</p>';
    if(a)h+='<p class="k">Variation '+vt(vr(c))+(X.v[c]!=null?', set by you. Calculated '+vt(auto(c))+' <button class="rs" data-vr="'+c+'">Use calculated</button>':', automatic')+'</p>';
-   h+='<button class="rm" data-rm="'+c+'">Remove '+c+'</button></div>'}
-  return h+'</div>'}).join('')||'<p class="src">Add up to 7 airports.</p>'}
+   h+='</div>'}
+  return h+'</div></div>'}).join('')||'<p class="src">Add up to 7 airports.</p>'}
 function say(t,bad){$('say').textContent=t;$('say').className=bad?'bad':'';$('say').hidden=!t}
 function grab(u){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},12000);return fetch(u,c?{signal:c.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.text()})}
 // one failed source or airport never stops the others; the newest report wins
@@ -366,7 +368,7 @@ function update(list){if(busy||!list.length)return;busy=true;$('upd').disabled=t
   else say(navigator.onLine===false?'No internet. This is the last weather saved.':/\.github\.io$/.test(location.hostname)?'The weather services did not answer. Tap Update to try again.':'Live weather only loads in the installed app. Here, tap Paste to enter it.',true);
   wl()})}
 function addA(){var v=$('code').value.trim().toUpperCase();v=IA[v]||v;if(!/^[A-Z]{4}$/.test(v)){say('Type a 4-letter ICAO code or a 3-letter IATA code.',true);return}
- if(X.l.indexOf(v)>=0){say(v+' is already in the list.',true);return}if(X.l.length>=7)return;
+ if(X.l.indexOf(v)>=0){$('code').value='';say(v+' is already in the list.',true);return}if(X.l.length>=7)return;
  X.l.push(v);$('code').value='';wsv();say(AP[v]?'':v+': runway data not available.');wl();update([v])}
 function use(c,i){var o=X.m[c]?dec(X.m[c].x):null,e=ends(c)[i],a=AP[c];setR(e.n,e.h);S.sx=e.sx;S.ap=c;S.mt=X.m[c]?X.m[c].at:0;S.tru=true;S.v=vr(c);if(o&&o.s!=null){S.s=Math.min(99,o.s);S.g=Math.min(99,o.g);S.vrb=!!o.vrb&&o.s>0;S.d=mod(S.vrb?e.h+90+S.v:o.d)}else{S.s=S.g=0;S.vrb=false}pad=null;sv();draw();flip(false)}
 var fl=false;
@@ -376,11 +378,24 @@ function flip(back){if(fl)return;var A=back?$('front'):$('back'),B=back?$('back'
  fl=true;A.classList.add('turn');setTimeout(function(){show();B.classList.add('turn2');setTimeout(function(){B.classList.remove('turn2');fl=false},210)},170)}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
  if(d.flip)flip(d.flip==='1');else if(d.air){openA=openA===d.air?null:d.air;wl()}else if(d.use)use(d.use,+d.i);else if(d.vr){delete X.v[d.vr];if(S.ap===d.vr){S.v=auto(d.vr);sv()}wsv();wl()}
- else if(d.rm){X.l=X.l.filter(function(c){return c!==d.rm});delete X.m[d.rm];delete X.t[d.rm];openA=null;wsv();wl()}
+ else if(b.id==='undo'&&gone){X.l.splice(Math.min(gone.i,X.l.length),0,gone.c);if(gone.m)X.m[gone.c]=gone.m;if(gone.t)X.t[gone.c]=gone.t;gone=null;say('');wsv();wl()}
  else if(b.id==='upd')update(X.l);else if(b.id==='add')addA();
  else if(b.id==='paste'){var p=$('pst');p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden);if(!p.hidden)$('ptx').focus()}
  else if(b.id==='pgo'){var got=read($('ptx').value.toUpperCase()),all=Object.keys(got),n=keep(got,X.l.length<7);if(n){$('ptx').value='';$('pst').hidden=true;$('paste').setAttribute('aria-expanded',false);say('Weather read for '+n+(n===1?' airport.':' airports.')+(all.length>n?' The list holds 7, so '+(all.length-n)+' left out.':''))}else say(all.length?'The list is full. Remove an airport first.':'No METAR or TAF found in that text.',true);wl()}});
 $('code').addEventListener('keydown',function(e){if(e.key==='Enter')addA()});
+// swipe an airport to the left to remove it
+var sw=null,gone=null,WL=$('wl');
+function out(c){var i=X.l.indexOf(c);if(i<0)return;gone={c:c,i:i,m:X.m[c],t:X.t[c]};X.l.splice(i,1);delete X.m[c];delete X.t[c];if(openA===c)openA=null;wsv();wl();say(c+' removed.');var u=document.createElement('button');u.id='undo';u.textContent='Undo';$('say').append(' ',u)}
+WL.addEventListener('pointerdown',function(e){var q=e.target.closest('.sw');if(!q||e.button>0||sw)return;sw0={q:q,a:q.firstElementChild,x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId}});
+var sw0=null,eat=0;
+WL.addEventListener('pointermove',function(e){var p=sw0;if(!p||e.pointerId!==p.id)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(!sw){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){sw0=null;return}if(dx>-10||Math.abs(dx)<=Math.abs(dy))return;sw=p;p.q.classList.add('go');try{WL.setPointerCapture(e.pointerId)}catch(x){}}
+ p.d=Math.min(0,dx);p.a.style.transform='translateX('+p.d+'px)'});
+function end(e){var p=sw0;sw0=null;if(!sw)return;eat=Date.now();var w=p.q.offsetWidth,hit=e.type==='pointerup'&&(p.d<-w*.35||p.d<-50&&p.d/(e.timeStamp-p.t)<-.5);
+ p.a.classList.add('back');p.a.style.transform=hit?'translateX(-105%)':'';setTimeout(function(){sw=null;if(hit)out(p.q.dataset.row);else wl()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:190)}
+WL.addEventListener('pointerup',end);WL.addEventListener('pointercancel',end);
+WL.addEventListener('click',function(e){if(Date.now()-eat<350){e.stopPropagation();e.preventDefault()}},true);
+WL.addEventListener('keydown',function(e){var q=e.target.dataset&&e.target.dataset.air;if(q&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();out(q)}});
 setInterval(function(){if(!$('back').hidden&&!busy&&document.activeElement.tagName!=='BUTTON')wl()},60000);
 draw();
 })();
